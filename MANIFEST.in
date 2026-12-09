@@ -1,2 +1,0 @@
-include LICENSE.txt  requirements.in  requirements.dev.in
-include src/goodreads_export/templates/default/*.md

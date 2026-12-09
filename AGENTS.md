@@ -4,7 +4,7 @@
 - Source: `src/goodreads_export/` (CLI in `main.py`, core in `library.py`, parsing in `goodreads_book.py`, templates in `templates.py` and `templates/`).
 - Tests: `tests/` with fixtures in `tests/conftest.py` and sample data under `tests/resources/`.
 - Docs: `docs/` (MkDocs); helper scripts in `scripts/`.
-- Entry point: console script `goodreads-export` (see `setup.py`).
+- Entry point: console script `goodreads-export` (see `pyproject.toml`).
 
 ## Build, Test, and Development Commands
 - Create/activate env: `. ./activate.sh` (uses uv; installs dev deps and the package editable).
@@ -15,7 +15,7 @@
 - Useful: `make help` to list available targets.
 
 ## Coding Style & Naming Conventions
-- Language: Python 3.9+ (dev uses 3.12). Use type hints throughout.
+- Language: Python 3.11+ (dev uses 3.12). Use type hints throughout.
 - Indent with 4 spaces; target line length 100.
 - Names: modules/files `snake_case.py`, functions/variables `snake_case`, classes `PascalCase`.
 - Tools: Ruff (lint + format), MyPy (types). Flake8/pylint config exists for CI parity.

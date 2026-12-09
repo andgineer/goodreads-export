@@ -1,8 +1,10 @@
 """Templates."""
 
 import re
-import sys
+import tomllib
 from dataclasses import dataclass, field
+from importlib.resources import files
+from importlib.resources.abc import Traversable
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -10,21 +12,6 @@ import jinja2
 from jinja2 import DebugUndefined
 
 from goodreads_export.clean_file_name import clean_file_name
-
-if sys.version_info >= (3, 12):
-    from importlib.resources import files
-    from importlib.resources.abc import Traversable
-elif sys.version_info >= (3, 9):  # noqa: UP036
-    from importlib.abc import Traversable  # pylint: disable=deprecated-class
-    from importlib.resources import files
-else:
-    raise RuntimeError("Python 3.9 or higher is required")
-
-
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib  # type: ignore
 
 DEFAULT_BUILTIN_TEMPLATE = "default"
 TEMPLATES_PACKAGE_DATA_FOLDER = "templates"

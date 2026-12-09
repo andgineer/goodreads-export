@@ -11,7 +11,9 @@ beautifulsoup4==4.12.3
 bracex==2.5.post1
     # via wcmatch
 build==1.2.2.post1
-    # via pip-tools
+    # via
+    #   -r requirements.dev.in
+    #   pip-tools
 certifi==2024.8.30
     # via requests
 cfgv==3.4.0
@@ -21,7 +23,6 @@ charset-normalizer==3.4.0
 click==8.1.7
     # via
     #   -r requirements.in
-    #   goodreads-export
     #   mkdocs
     #   pip-tools
     #   rich-click
@@ -65,7 +66,6 @@ jaraco-functools==4.1.0
 jinja2==3.1.4
     # via
     #   -r requirements.in
-    #   goodreads-export
     #   mkdocs
     #   mkdocs-material
 keyring==25.4.1
@@ -80,9 +80,7 @@ markdown==3.7
 markdown-it-py==3.0.0
     # via rich
 markdownify==0.13.1
-    # via
-    #   -r requirements.in
-    #   goodreads-export
+    # via -r requirements.in
 markupsafe==3.0.2
     # via
     #   jinja2
@@ -132,9 +130,7 @@ packaging==24.1
 paginate==0.5.7
     # via mkdocs-material
 pandas==2.2.3
-    # via
-    #   -r requirements.in
-    #   goodreads-export
+    # via -r requirements.in
 pathspec==0.12.1
     # via mkdocs
 pip==24.2
@@ -146,7 +142,6 @@ pkginfo==1.10.0
 platformdirs==4.3.6
     # via
     #   -r requirements.in
-    #   goodreads-export
     #   mkdocs-get-deps
     #   pylint
     #   virtualenv
@@ -201,7 +196,6 @@ requests==2.32.3
     # via
     #   -r requirements.in
     #   coveralls
-    #   goodreads-export
     #   mkdocs-material
     #   requests-toolbelt
     #   twine
@@ -215,9 +209,7 @@ rich==13.9.3
     #   twine
     #   typer
 rich-click==1.8.3
-    # via
-    #   -r requirements.in
-    #   goodreads-export
+    # via -r requirements.in
 setuptools==75.2.0
     # via pip-tools
 shellingham==1.5.4
@@ -228,12 +220,12 @@ six==1.16.0
     #   python-dateutil
 soupsieve==2.6
     # via beautifulsoup4
+tomli-w==1.2.0
+    # via -r requirements.dev.in
 tomlkit==0.13.2
     # via pylint
 tqdm==4.66.5
-    # via
-    #   -r requirements.in
-    #   goodreads-export
+    # via -r requirements.in
 twine==5.1.1
     # via -r requirements.dev.in
 typer==0.12.5

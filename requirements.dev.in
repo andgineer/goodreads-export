@@ -22,4 +22,8 @@ coveralls
 # build
 -e .
 twine
+build
 pip-tools
+
+# reqs management
+tomli_w
