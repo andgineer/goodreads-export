@@ -1,5 +1,7 @@
 site
 docs/docstrings
+docs/src/ru/images
+_mkdocs.yml*
 **/.DS_Store
 
 # Byte-compiled / optimized / DLL files
