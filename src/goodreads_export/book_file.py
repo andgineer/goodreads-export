@@ -1,5 +1,6 @@
 """Book's object."""
 
+import re
 import urllib.parse
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -147,6 +148,12 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
             },
             self._get_template().goodreads_link_regexes[0].regex,
         )
+
+    @property
+    def title_without_series(self) -> str:
+        """Return the title without a trailing Goodreads series annotation."""
+        title = self.title or ""
+        return re.sub(r"\s*\([^()]+,\s*#\d+(?:\.\d+)?\)\s*$", "", title) or title
 
     @property
     def series(self) -> list[SeriesFile]:

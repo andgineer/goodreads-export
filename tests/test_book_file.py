@@ -1,11 +1,30 @@
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 import pytest
 
 import goodreads_export.book_file
 from goodreads_export.book_file import BookFile, ParseError
 from goodreads_export.library import Library
+
+
+@pytest.mark.parametrize(
+    ("title", "search_title"),
+    [
+        ("Mort (Discworld, #4; Death, #1)", "Mort"),
+        ("L'été & moi (Part One) (Chronicles, #1.5)", "L'été & moi (Part One)"),
+        ("A Life (Revised Edition)", "A Life (Revised Edition)"),
+        ("Room (Apartment #9)", "Room (Apartment #9)"),
+    ],
+)
+def test_calibre_search_title(title: str, search_title: str) -> None:
+    library = Library()
+    book = BookFile(library=library, title=title, book_id="123", author=library.author_factory("A"))
+
+    query = urlencode({"q": search_title})
+    assert f"[Search in Calibre](calibre://search/_?{query})" in book.content
+    assert f"[{title}](https://www.goodreads.com/book/show/123)" in book.content
 
 
 def test_book_file_initial_nonbook_content(book_markdown):
