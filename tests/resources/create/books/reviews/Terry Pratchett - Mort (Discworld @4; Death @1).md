@@ -4,6 +4,6 @@ ISBN="0061020680" (ISBN13="9780061020681")
 
 Fun.
 
-[Search in Calibre](calibre://search/_?q=Mort+%28Discworld%2C+%234%3B+Death%2C+%231%29)
+[Search in Calibre](calibre://search/_?q=Mort)
 
 #book/audio #book/fiction #book/book #book/rating5
