@@ -13,8 +13,8 @@
 uv tool install goodreads-export
 ```
 
-Для разового [импорта из CSV](#import-a-csv) можно пропустить настройку
-расписания [Еженедельный импорт](#schedule-a-weekly-import).
+Для разового импорта из CSV пропусте настройку
+расписания [и перейдите к ручному импорту](#import-a-csv).
 
 ### Еженедельный импорт {#schedule-a-weekly-import}
 

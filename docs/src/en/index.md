@@ -12,7 +12,7 @@ Goodreads link, shelf and rating tags, and links to its author and series.
 uv tool install goodreads-export
 ```
 
-For a one-time [CSV import](#import-a-csv), skip the [schedule](#schedule-a-weekly-import).
+For a one-time CSV import, skip the schedule and [go to manual import](#import-a-csv).
 
 ### Schedule a weekly import
 
