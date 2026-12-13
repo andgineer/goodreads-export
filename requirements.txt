@@ -10,6 +10,8 @@ click==8.1.7
     # via
     #   -r requirements.in
     #   rich-click
+filelock==4.5.1
+    # via -r requirements.in
 idna==3.10
     # via requests
 jinja2==3.1.4

@@ -29,12 +29,18 @@ dependencies = [
     "tqdm",
     "Jinja2",
     "platformdirs",
+    "filelock>=3.12",
 ]
 dynamic = [
     "version",
 ]
 authors = [
     { name = "Andrey Sorokin", email = "andrey@sorokin.engineer" },
+]
+
+[project.optional-dependencies]
+schedule = [
+    "playwright>=1.48,<2",
 ]
 
 [project.license]
