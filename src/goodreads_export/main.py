@@ -4,10 +4,12 @@ import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from time import time
 
 import rich_click as click
 from platformdirs import user_config_dir
 
+from goodreads_export import scheduled_import
 from goodreads_export.goodreads_book import GoodreadsBooks
 from goodreads_export.library import Library
 from goodreads_export.log import Log
@@ -252,7 +254,7 @@ def detect_user_modifications(
     return modifications
 
 
-def configure_templates(  # noqa: PLR0913
+def configure_templates(
     templates_folder: Path,
     builtin_name: str,
     modifications: dict[str, bool],
@@ -375,37 +377,66 @@ def load_templates(
 
     If built-in explicitly specified, silently ignore the default templates folder.
     """
-    if builtin_templates_name is not None and templates_folder is not None:
-        log.error("You can't specify both `--builtin-name` and `--templates-folder` or `--config`.")
-        sys.exit(1)
     try:
-        if templates_folder is None:
-            if books_folder is not None and (books_folder / DEFAULT_TEMPLATES_FOLDER).is_dir():
-                if builtin_templates_name is None:
-                    return TemplatesLoader().load_folder(
-                        books_folder / DEFAULT_TEMPLATES_FOLDER,
-                    )
-                log.info(
-                    f"Using embedded templates `{builtin_templates_name}, "
-                    f"ignore templates in `{DEFAULT_TEMPLATES_FOLDER}`.",
-                )
-                return TemplatesLoader().load_builtin(builtin_templates_name)
-            if builtin_templates_name is None:
-                return TemplatesLoader().load_builtin()
-        elif not templates_folder.is_absolute():
+        return _select_templates(log, books_folder, templates_folder, builtin_templates_name)
+    except Exception as exc:  # noqa: BLE001
+        log.error(f"Error loading templates: {exc}")
+        sys.exit(1)
+
+
+def _select_templates(
+    log: Log,
+    books_folder: Path | None,
+    templates_folder: Path | None,
+    builtin_name: str | None,
+) -> TemplateSet:
+    loader = TemplatesLoader()
+    if templates_folder is not None:
+        if builtin_name is not None:
+            raise ValueError("Choose one of --config, --templates-folder, or --builtin-name.")
+        if not templates_folder.is_absolute():
             if books_folder is None:
                 raise ValueError(
                     "if template folder is relative, need books folder to build its full path.",
                 )
             templates_folder = books_folder / templates_folder
-        if builtin_templates_name is not None:
-            return TemplatesLoader().load_builtin(builtin_templates_name)
-        return TemplatesLoader().load_folder(
-            templates_folder,  # type: ignore  # mypy bug, see templates_folder check above
-        )
-    except Exception as exc:  # noqa: BLE001
-        log.error(f"Error loading templates: {exc}")
-        sys.exit(1)
+        return loader.load_folder(templates_folder)
+    if builtin_name is not None:
+        if books_folder is not None and (books_folder / DEFAULT_TEMPLATES_FOLDER).is_dir():
+            log.info(
+                f"Using embedded templates {builtin_name}, ignoring {DEFAULT_TEMPLATES_FOLDER}.",
+            )
+        return loader.load_builtin(builtin_name)
+    if books_folder is not None and (books_folder / DEFAULT_TEMPLATES_FOLDER).is_dir():
+        return loader.load_folder(books_folder / DEFAULT_TEMPLATES_FOLDER)
+    return loader.load_builtin()
+
+
+def _apply_import(
+    log: Log,
+    books_folder: Path,
+    books: GoodreadsBooks,
+    config_folder: Path | None,
+    builtin_name: str | None,
+) -> None:
+    if not books_folder.is_dir():
+        raise ValueError(f"Books folder '{books_folder}' is missing or is not a directory.")
+    library = merge_authors(
+        log=log,
+        books_folder=books_folder,
+        templates=_select_templates(log, books_folder, config_folder, builtin_name),
+    )
+    try:
+        library.dump(books)
+    finally:
+        if log.in_progress:
+            log.close_progress()
+    print(
+        f"\nAdded {library.stat.books_added} review files, "
+        f"changed {library.stat.books_changed} review files, "
+        f"{library.stat.authors_added} author files.",
+        f"Renamed {library.stat.authors_renamed} authors.",
+    )
 
 
 @click.group(invoke_without_command=True)
@@ -445,6 +476,7 @@ if you specify just folder it will look for file with this name in that folder."
     nargs=1,
 )
 def import_(  # noqa: PLR0913
+    *,
     verbose: bool,
     csv_file: str,
     books_folder: Path,
@@ -474,18 +506,7 @@ def import_(  # noqa: PLR0913
         print(f" loaded {len(books)} reviews.")
         # Use config_folder if provided, otherwise fall back to templates_folder
         templates_path = config_folder if config_folder is not None else templates_folder
-        library = merge_authors(
-            log=log,
-            books_folder=books_folder,
-            templates=load_templates(log, books_folder, templates_path, builtin_name),
-        )
-        library.dump(books)
-        print(
-            f"\nAdded {library.stat.books_added} review files, "
-            f"changed {library.stat.books_changed} review files, "
-            f"{library.stat.authors_added} author files.",
-            f"Renamed {library.stat.authors_renamed} authors.",
-        )
+        _apply_import(log, books_folder, books, templates_path, builtin_name)
     except Exception as exc:  # noqa: BLE001
         print(f"\n{exc}")
         sys.exit(1)
@@ -632,6 +653,129 @@ def configure(
     except Exception as exc:  # noqa: BLE001
         print(f"\n{exc}")
         sys.exit(1)
+
+
+def _apply_scheduled_import(settings: scheduled_import.Schedule, books: GoodreadsBooks) -> None:
+    _apply_import(
+        Log(),
+        Path(settings.target),
+        books,
+        Path(settings.config) if settings.config is not None else None,
+        settings.builtin_name,
+    )
+
+
+@main.group()
+def schedule() -> None:
+    """Manage the weekly Goodreads import."""
+
+
+@schedule.command(name="set")
+@BOOKS_FOLDER_OPTION
+@CONFIG_OPTION
+@BUILTIN_TEMPLATES_NAME_OPTION
+@click.option(
+    "--weekday",
+    type=click.Choice(scheduled_import.WEEKDAYS, case_sensitive=False),
+    default=scheduled_import.DEFAULT_WEEKDAY,
+    show_default=True,
+)
+@click.option("--time", "local_time", default=scheduled_import.DEFAULT_TIME, show_default=True)
+@click.option(
+    "--venv",
+    is_flag=True,
+    help="Use the goodreads-export executable in the active venv.",
+)
+def schedule_set(  # noqa: PLR0913
+    *,
+    books_folder: Path,
+    config_folder: Path | None,
+    builtin_name: str | None,
+    weekday: str,
+    local_time: str,
+    venv: bool,
+) -> None:
+    """Download Chromium if needed, install the weekly job and import now."""
+    target = books_folder.resolve()
+    try:
+        settings = scheduled_import.Schedule(
+            target=str(target),
+            weekday=weekday,
+            local_time=local_time,
+            configured_at=time(),
+            config=str((target / config_folder).resolve()) if config_folder is not None else None,
+            builtin_name=builtin_name,
+        )
+        _select_templates(
+            Log(),
+            target,
+            Path(settings.config) if settings.config else None,
+            builtin_name,
+        )
+        if not target.is_dir():
+            raise ValueError(f"Books folder '{target}' is not a directory.")
+        log_dir = scheduled_import.set_schedule(settings, _apply_scheduled_import, use_venv=venv)
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Scheduled {settings.weekday} at {settings.local_time} local time for {target}.")
+    click.echo(f"Job logs are in {log_dir}.")
+
+
+@schedule.command(name="get")
+def schedule_get() -> None:
+    """Show the saved target and local run time."""
+    try:
+        settings = scheduled_import.read_state(scheduled_import.data_directory()).schedule
+    except (OSError, scheduled_import.ScheduleError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{settings.target}\n{settings.weekday} at {settings.local_time} local time")
+    if settings.config is not None:
+        click.echo(f"Template configuration: {settings.config}")
+    if settings.builtin_name is not None:
+        click.echo(f"Built-in templates: {settings.builtin_name}")
+
+
+@schedule.command(name="delete")
+def schedule_delete() -> None:
+    """Remove the weekly job."""
+    try:
+        scheduled_import.delete_schedule()
+    except (OSError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo("Removed the Goodreads schedule.")
+
+
+@main.command()
+@click.option("--scheduled", is_flag=True, hidden=True)
+def sync(scheduled: bool) -> None:
+    """Run an import using the saved schedule settings."""
+    try:
+        scheduled_import.sync(_apply_scheduled_import, scheduled=scheduled)
+    except (OSError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@main.command()
+def login() -> None:
+    """Sign in to Goodreads and import the latest export."""
+    try:
+        scheduled_import.sync(_apply_scheduled_import, interactive=True)
+    except (OSError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@main.command()
+def status() -> None:
+    """Report scheduled import health from local state."""
+    try:
+        state = scheduled_import.read_state(scheduled_import.data_directory())
+    except (OSError, scheduled_import.ScheduleError) as exc:
+        click.echo(str(exc), err=True)
+        sys.exit(1)
+    code, report = scheduled_import.health(state)
+    click.echo(report)
+    if code:
+        sys.exit(code)
 
 
 if __name__ == "__main__":

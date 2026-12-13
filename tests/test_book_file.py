@@ -174,9 +174,9 @@ def test_review_regex_real_format():
     )
 
     # The review should be extracted correctly from the real format
-    assert book_file.review is not None, f"Review should not be None, got: {repr(book_file.review)}"
+    assert book_file.review is not None, f"Review should not be None, got: {book_file.review!r}"
     assert book_file.review.strip() == "Simple review text.", (
-        f"Expected 'Simple review text.', got: {repr(book_file.review)}"
+        f"Expected 'Simple review text.', got: {book_file.review!r}"
     )
 
 
@@ -203,7 +203,7 @@ def test_review_regex_extraction():
 
     # The review should be extracted correctly
     assert book_file.review is not None, "Review should not be None"
-    assert book_file.review.strip() == "Fun.", f"Expected 'Fun.', got: {repr(book_file.review)}"
+    assert book_file.review.strip() == "Fun.", f"Expected 'Fun.', got: {book_file.review!r}"
 
 
 def test_review_regex_multiline_extraction():
@@ -232,5 +232,5 @@ def test_review_regex_multiline_extraction():
 
     assert book_file.review is not None, "Review should be parsed"
     assert book_file.review.strip() == "First line of review\nSecond line of review", (
-        f"Unexpected review: {repr(book_file.review)}"
+        f"Unexpected review: {book_file.review!r}"
     )

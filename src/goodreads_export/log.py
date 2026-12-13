@@ -13,14 +13,13 @@ class Log:
     In verbose mode ignore all progress bars' specific commands.
     """
 
-    progress_bar: dict[str, dict[str, tqdm]] = {}
-    position = 0
-    in_progress = False
-    buffer: list[str] = []
-
     def __init__(self, verbose: bool = False) -> None:
         """Initialize logger."""
         self._verbose = verbose
+        self.progress_bar: dict[str, dict[str, tqdm]] = {}
+        self.position = 0
+        self.in_progress = False
+        self.buffer: list[str] = []
 
     @staticmethod
     def get_terminal_width() -> int:

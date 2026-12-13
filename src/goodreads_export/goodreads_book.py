@@ -66,8 +66,7 @@ class GoodreadsBooks(list[Book]):
     def load_reviews(csv_file: str) -> pd.DataFrame:
         """Load goodreads books info from CSV export."""
         reviews = pd.read_csv(csv_file)
-        assert EXPECTED_COLUMNS.issubset(reviews.columns), (
-            f"Wrong goodreads export file.\n "
-            f"Columns {EXPECTED_COLUMNS - set(reviews.columns)} were not found."
-        )
+        if missing := EXPECTED_COLUMNS.difference(reviews.columns):
+            columns = ", ".join(sorted(missing))
+            raise ValueError(f"Wrong goodreads export file. Missing columns: {columns}.")
         return reviews

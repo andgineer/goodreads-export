@@ -12,6 +12,8 @@ click==8.1.7
     #   rich-click
 filelock==4.5.1
     # via -r requirements.in
+greenlet==3.5.6
+    # via playwright
 idna==3.10
     # via requests
 jinja2==3.1.4
@@ -29,6 +31,8 @@ numpy==2.1.2
 pandas==2.2.3
     # via -r requirements.in
 platformdirs==4.5.0
+    # via -r requirements.in
+playwright==1.66.0
     # via -r requirements.in
 pygments==2.18.0
     # via rich

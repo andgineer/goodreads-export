@@ -30,17 +30,13 @@ dependencies = [
     "Jinja2",
     "platformdirs",
     "filelock>=3.12",
+    "playwright>=1.49,<2",
 ]
 dynamic = [
     "version",
 ]
 authors = [
     { name = "Andrey Sorokin", email = "andrey@sorokin.engineer" },
-]
-
-[project.optional-dependencies]
-schedule = [
-    "playwright>=1.48,<2",
 ]
 
 [project.license]
@@ -61,3 +57,13 @@ pattern = "VERSION = \"(?P<version>[^\"]+)\""
 packages = [
     "src/goodreads_export",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = [
+    "PL", "A001", "ARG", "B", "BLE", "C", "E", "F", "G", "I", "ISC",
+    "N", "PIE", "Q", "RET", "S", "SIM", "SLF", "TID", "TRY", "UP", "W",
+]
+ignore = ["B019", "S101", "G004", "TRY003", "TRY300", "TRY301", "TRY400"]

@@ -83,7 +83,7 @@ def test_main_merge():
             ["merge", "."],
         )
     assert result.exit_code == 0, f"stdout: {result.output}"
-    assert "loaded 0 books, 0 authors and 8 series files. Skipped 0 unknown files" in result.output
+    assert "loaded 0 books, 0 authors and 0 series files. Skipped 0 unknown files" in result.output
 
 
 def test_main_verbose(test_case):
@@ -96,7 +96,7 @@ def test_main_verbose(test_case):
             ["import", ".", "--verbose"],
         )
     assert result.exit_code == 0, f"stdout: {result.output}"
-    assert "loaded 0 books, 0 authors and 8 series files. Skipped 0 unknown files" in result.output
+    assert "loaded 0 books, 0 authors and 0 series files. Skipped 0 unknown files" in result.output
     assert "Saved book" in result.output
 
 
@@ -111,99 +111,98 @@ def test_main_check():
     assert "Templates are consistent" in result.output
 
 
-def test_load_templates_both_path_and_folder():
-    runner = CliRunner()
-    with runner.isolated_filesystem():
-        with patch("goodreads_export.main.TemplatesLoader") as mock_templates:
-            with pytest.raises(SystemExit) as exc:
-                load_templates(
-                    log=Log(),
-                    books_folder=Path("books"),
-                    templates_folder=Path("templates"),
-                    builtin_templates_name="default",
-                )
-                assert mock_templates.call_count == 0
-                assert "both" in str(exc.value)
+def test_load_templates_both_path_and_folder(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        load_templates(
+            log=Log(),
+            books_folder=Path("books"),
+            templates_folder=Path("templates"),
+            builtin_templates_name="default",
+        )
+    assert exc.value.code == 1
+    assert (
+        "Choose one of --config, --templates-folder, or --builtin-name" in capsys.readouterr().out
+    )
 
 
 def test_load_templates_default_embedded():
     runner = CliRunner()
-    with runner.isolated_filesystem():
-        with patch.object(
-            goodreads_export.main.TemplatesLoader, "load_builtin"
-        ) as mock_load_templates:
-            load_templates(
-                log=Log(),
-                books_folder=Path("books"),
-                templates_folder=None,
-                builtin_templates_name=None,
-            )
-            mock_load_templates.assert_called_with()
+    with (
+        runner.isolated_filesystem(),
+        patch.object(goodreads_export.main.TemplatesLoader, "load_builtin") as mock_load_templates,
+    ):
+        load_templates(
+            log=Log(),
+            books_folder=Path("books"),
+            templates_folder=None,
+            builtin_templates_name=None,
+        )
+        mock_load_templates.assert_called_with()
 
 
 def test_load_templates_default_folder_exists():
     runner = CliRunner()
-    with runner.isolated_filesystem():
-        with patch.object(
-            goodreads_export.main.TemplatesLoader, "load_folder"
-        ) as mock_load_templates:
-            books_folder = Path("books")
-            templates_folder = books_folder / DEFAULT_TEMPLATES_FOLDER
-            os.makedirs(templates_folder)
-            load_templates(
-                log=Log(),
-                books_folder=books_folder,
-                templates_folder=None,
-                builtin_templates_name=None,
-            )
-            mock_load_templates.assert_called_with(templates_folder)
+    with (
+        runner.isolated_filesystem(),
+        patch.object(goodreads_export.main.TemplatesLoader, "load_folder") as mock_load_templates,
+    ):
+        books_folder = Path("books")
+        templates_folder = books_folder / DEFAULT_TEMPLATES_FOLDER
+        os.makedirs(templates_folder)
+        load_templates(
+            log=Log(),
+            books_folder=books_folder,
+            templates_folder=None,
+            builtin_templates_name=None,
+        )
+        mock_load_templates.assert_called_with(templates_folder)
 
 
 def test_load_templates_abs_folder():
     runner = CliRunner()
-    with runner.isolated_filesystem():
-        with patch.object(
-            goodreads_export.main.TemplatesLoader, "load_folder"
-        ) as mock_load_templates:
-            books_folder = Path("books")
-            templates_folder = Path("/templates")
-            load_templates(
-                log=Log(),
-                books_folder=books_folder,
-                templates_folder=templates_folder,
-                builtin_templates_name=None,
-            )
-            mock_load_templates.assert_called_with(templates_folder)
+    with (
+        runner.isolated_filesystem(),
+        patch.object(goodreads_export.main.TemplatesLoader, "load_folder") as mock_load_templates,
+    ):
+        books_folder = Path("books")
+        templates_folder = Path("/templates")
+        load_templates(
+            log=Log(),
+            books_folder=books_folder,
+            templates_folder=templates_folder,
+            builtin_templates_name=None,
+        )
+        mock_load_templates.assert_called_with(templates_folder)
 
 
 def test_load_templates_rel_folder():
     runner = CliRunner()
-    with runner.isolated_filesystem():
-        with patch.object(
-            goodreads_export.main.TemplatesLoader, "load_folder"
-        ) as mock_load_templates:
-            books_folder = Path("books")
-            templates_folder = Path("templates")
-            load_templates(
-                log=Log(),
-                books_folder=books_folder,
-                templates_folder=templates_folder,
-                builtin_templates_name=None,
-            )
-            mock_load_templates.assert_called_with(books_folder / templates_folder)
+    with (
+        runner.isolated_filesystem(),
+        patch.object(goodreads_export.main.TemplatesLoader, "load_folder") as mock_load_templates,
+    ):
+        books_folder = Path("books")
+        templates_folder = Path("templates")
+        load_templates(
+            log=Log(),
+            books_folder=books_folder,
+            templates_folder=templates_folder,
+            builtin_templates_name=None,
+        )
+        mock_load_templates.assert_called_with(books_folder / templates_folder)
 
 
 def test_load_templates_embedded_name():
     runner = CliRunner()
-    with runner.isolated_filesystem():
-        with patch.object(
-            goodreads_export.main.TemplatesLoader, "load_builtin"
-        ) as mock_load_templates:
-            templates_name = "some_name"
-            load_templates(
-                log=Log(),
-                books_folder=Path("books"),
-                templates_folder=None,
-                builtin_templates_name=templates_name,
-            )
-            mock_load_templates.assert_called_with(templates_name)
+    with (
+        runner.isolated_filesystem(),
+        patch.object(goodreads_export.main.TemplatesLoader, "load_builtin") as mock_load_templates,
+    ):
+        templates_name = "some_name"
+        load_templates(
+            log=Log(),
+            books_folder=Path("books"),
+            templates_folder=None,
+            builtin_templates_name=templates_name,
+        )
+        mock_load_templates.assert_called_with(templates_name)

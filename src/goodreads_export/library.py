@@ -38,8 +38,6 @@ def normalize_review(review: str | None) -> str:
 class Library:
     """Books and authors."""
 
-    stat = Stat()
-
     def __init__(
         self,
         folder: Path | None = None,
@@ -53,6 +51,7 @@ class Library:
 
         if `templates` is not provided, builtin templates will be used.
         """
+        self.stat = Stat()
         self.folder = folder
         self.log = log or Log()
         self.templates = templates or TemplatesLoader().load_builtin()

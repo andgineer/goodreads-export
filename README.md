@@ -1,43 +1,76 @@
 [![Build Status](https://github.com/andgineer/goodreads-export/workflows/Test/badge.svg)](https://github.com/andgineer/goodreads-export/actions)
 [![Coverage](https://raw.githubusercontent.com/andgineer/goodreads-export/python-coverage-comment-action-data/badge.svg)](https://htmlpreview.github.io/?https://github.com/andgineer/goodreads-export/blob/python-coverage-comment-action-data/htmlcov/index.html)
-# Export goodreads books into markdown files (Obsidian etc)
+# goodreads-export
 
-Transform your goodreads.com book reviews into structured markdown files,
-ideal for use in [Obsidian](https://obsidian.md/) and other markdown-based applications.
+**Write your reviews on Goodreads. Find them in Obsidian.**
 
-- **Goodreads Book Page Links:** Each markdown file contains a direct link to the corresponding book's page on Goodreads.
-- **Calibre integration.** The [Search in Calibre](https://calibre-ebook.com/) link searches your local collection by title, omitting Goodreads series names and numbers.
-- **Tagging Based on Goodreads Shelves:** Reviews are automatically categorized with tags derived from your Goodreads shelves.
-- **Customizable Templates:** Utilizing Jinja2 templates, the output format can be easily customized to suit your specific needs or preferences.
+Choose a folder in your [Obsidian](https://obsidian.md/) vault or anywhere you
+keep Markdown notes. goodreads-export imports your library now, then brings in
+new books and revised reviews every week.
 
-# User manual
+<table>
+<tr>
+<td align="center" valign="top"><sub><b>A review with shelf and rating tags</b></sub><br/>
+<img src="docs/src/en/images/goodreads.png" width="400" alt="Equal Rites with links to Discworld and Witches"/></td>
+<td align="center" valign="top" rowspan="2"><sub><b>Books and series by the same author</b></sub><br/>
+<img src="docs/src/en/images/goodreads-author.png" width="460" alt="Backlinks to Terry Pratchett in Obsidian"/></td>
+</tr>
+<tr>
+<td align="center" valign="top"><sub><b>Other books in a series</b></sub><br/>
+<img src="docs/src/en/images/goodreads-series.png" width="400" alt="Hogfather and Mort linked to the Death series"/></td>
+</tr>
+</table>
 
-[goodreads-export](https://andgineer.github.io/goodreads-export/)
+* **Automate the weekly import.** Sign in when prompted. Your computer
+  handles the next export, even with Obsidian closed.
+* **Rediscover your books.** Follow a link from *Equal Rites* to Terry
+  Pratchett and see which of his books are on your shelves. Find all your
+  five-star reads with `#book/rating5`.
+* **Find your copy.** Jump back to Goodreads or search your local
+  [Calibre](https://calibre-ebook.com/) library by title. The search link
+  leaves out series names and numbers.
+* **Make the notes your own.** Customize the Markdown with Jinja templates
+  and bring different spellings of an author's name together on one page.
 
-# Developers
+Install with [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and point the schedule at an existing books folder.
 
-### Create / activate environment
-    . ./activate.sh
+```sh
+uv tool install goodreads-export
+goodreads-export schedule set ./books
+```
 
-It will also install the package in [edit mode](https://realpython.com/what-is-pip/#installing-packages-in-editable-mode-to-ease-development).
+[Set up weekly imports](https://andgineer.github.io/goodreads-export/#quick-start) ·
+[Import a CSV](https://andgineer.github.io/goodreads-export/#import-a-csv) ·
+[Documentation](https://andgineer.github.io/goodreads-export/)
 
-### Setting Up Pre-commit for Formatting and Static Checks
+## Under the hood
 
-1. **Install Pre-commit**:
-   ```bash
-   pip install pre-commit
-   ```
+**Is this week's export ready?** Goodreads can reuse last week's download
+URL and show the link before the file is ready. The importer waits for
+generation to finish, compares the link and timestamp with the previous
+export, then checks that the file is available.
 
-2. **Configure Pre-commit**:
-   ```bash
-   pre-commit install
-   ```
+**Finding one edit in 700 reviews.** What started as a one-time move of
+over 700 reviews to Obsidian now runs every week. The Markdown files
+themselves serve as the index. A book's Goodreads ID survives a filename
+change, and normalizing whitespace and Markdown escapes keeps small
+formatting differences from triggering a rewrite.
 
-This sets up `pre-commit` in your local environment to run the same static checks as the `static` GitHub Action.
+<details>
+<summary><b>Contributing</b></summary>
 
-### Scripts
-    make help
+```bash
+. ./activate.sh
+pre-commit install
+pre-commit run -a
+pytest -q
+make docs    # Preview the documentation
+make help    # List available targets
+```
 
-## Coverage report
-* [Codecov](https://app.codecov.io/gh/andgineer/goodreads-export/tree/main/src%2Fgoodreads_export)
-* [Coveralls](https://coveralls.io/github/andgineer/goodreads-export)
+[Repository guidelines](AGENTS.md) ·
+[Codecov](https://app.codecov.io/gh/andgineer/goodreads-export/tree/main/src%2Fgoodreads_export) ·
+[Coveralls](https://coveralls.io/github/andgineer/goodreads-export)
+
+</details>

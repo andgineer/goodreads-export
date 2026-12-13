@@ -7,6 +7,14 @@ from goodreads_export.library import Library
 from goodreads_export.log import Log
 
 
+def test_libraries_track_authors_independently() -> None:
+    first = Library()
+    second = Library()
+    assert first.stat.register_author("Terry Pratchett")
+    assert second.stat.register_author("Terry Pratchett")
+    assert not first.stat.register_author("Terry Pratchett")
+
+
 def test_library_load(test_case):
     log = Log()
     runner = CliRunner()

@@ -2,7 +2,6 @@ import json
 import os.path
 import pathlib
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -51,7 +50,7 @@ def paths_content_is_same(path1: Path, path2: Path) -> bool:
 
 
 class GoodreadsTestCase:
-    diff: Optional[list[str]] = None
+    diff: list[str] | None = None
 
     def __init__(self, folder: str):
         self.expected_folder = RESOURCES / folder / "books"
@@ -60,12 +59,12 @@ class GoodreadsTestCase:
         self.csv = RESOURCES / folder / "goodreads_library_export.csv"
         self.meta = json.loads((RESOURCES / folder / "meta.json").read_text(encoding="utf8"))
 
-    def check(self, folder: str, expected_folder: str = None) -> bool:
+    def check(self, folder: str, expected_folder: Path | None = None) -> bool:
         if expected_folder is None:
             expected_folder = self.expected_folder
-        return paths_content_is_same(Path(expected_folder), Path(folder))
+        return paths_content_is_same(expected_folder, Path(folder))
 
-    def copy_existed(self, folder: Path, source: Optional[Path] = None) -> None:
+    def copy_existed(self, folder: Path, source: Path | None = None) -> None:
         if source is None:
             source = self.preexisted_folder
         for subpath in source.glob("*"):

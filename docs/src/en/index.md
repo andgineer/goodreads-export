@@ -1,152 +1,152 @@
-# Goodreads export to markdown files
+# From Goodreads to Markdown
 
-Transform your Goodreads book reviews into structured markdown files,
-ideal for use in [Obsidian](https://obsidian.md/) and other markdown-based applications.
+Write a review on Goodreads and find it in your [Obsidian](https://obsidian.md/)
+vault after the next weekly import. Each book gets a Markdown note with a
+Goodreads link, shelf and rating tags, and links to its author and series.
 
-- **Goodreads Book Page Links:** Each markdown file contains a direct link to the corresponding book's page on Goodreads.
-- **Calibre integration.** The [Search in Calibre](https://calibre-ebook.com/) link searches your local collection by title, omitting Goodreads series names and numbers.
-- **Tagging Based on Goodreads Shelves:** Reviews are automatically categorized with tags derived from your Goodreads shelves.
-- **Customizable Templates:** Utilizing Jinja2 templates, the output format can be easily customized to suit your specific needs or preferences.
+## Quick start
 
-??? note "Example of book review in Obsidian"
-    ![goodreads.png](images/goodreads.png)
+[Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run
 
-??? note "Example of book author in Obsidian"
-    ![goodreads-author.png](images/goodreads-author.png)
-
-??? note "Example of book series in Obsidian"
-    ![goodreads-series.png](images/goodreads-series.png)
-
-## Installation
-Install using [`pipx`](https://pypa.github.io/pipx/) for isolated environments, which prevents interference
-with your system's Python packages:
-
-=== "MacOS"
-    ```bash
-    brew install pipx
-    pipx ensurepath
-    ```
-
-=== "Linux"
-    ```bash
-    python3 -m pip install --user pipx
-    python3 -m pipx ensurepath
-    ```
-
-=== "Windows"
-    ```bash
-    # If you installed python using the app-store, replace `python` with `python3` in the next line.
-    python -m pip install --user pipx
-    ```
-
-**Final Step**: Once `pipx` is set up, install `goodreads-export`:
-
-```bash
-pipx install goodreads-export
+```sh
+uv tool install goodreads-export
 ```
 
-## How to Create a Goodreads Export File
+For a one-time [CSV import](#import-a-csv), skip the [schedule](schedule-a-weekly-import).
 
-This application utilizes a CSV file generated from goodreads.com.
-To create your Goodreads export, follow the instructions at [Goodreads Book Export](https://www.goodreads.com/review/import).
+### Schedule a weekly import
 
-Despite announcements in 2022 about the removal of this feature by August 2020,
-the export function was still operational as of late 2025.
+In a desktop terminal, switch to your vault or another folder where you keep
+your notes. If your books folder already exists, skip `mkdir` and substitute its path
+for `./books`.
 
-Initially, I developed this application as a one-off solution to migrate my 700+ book reviews away from Goodreads.
-However, since the export feature remains functional, I now use it to incrementally update my markdown files in Obsidian.
+```sh
+mkdir books
+goodreads-export schedule set ./books
+```
 
-### Why Use a Manually Exported File?
+Setup downloads Chromium automatically if needed. If a browser window opens,
+sign in to Goodreads there and leave the command running.
+Setup verifies access, installs the job and imports your library immediately.
+Future runs reuse a dedicated browser profile outside your books folder.
 
-As of 2020, Goodreads discontinued issuing new API keys.
-Consequently, my approach is about adapting to these limitations.
+If you run the CLI from a separate virtual environment, add `--venv` to
+`schedule set` to use its executable for the weekly job.
 
-While I can't fully automate the process due to the API restriction, I can still retrieve my data from Goodreads,
-albeit with the additional step of manual export.
+The default is **Friday at 03:00 local time**. The job runs under your account
+through launchd on macOS, a systemd user timer on Linux or Task Scheduler on
+Windows. You can close the terminal and Obsidian after setup.
 
-## Incremental Updates, Merge Authors
+To switch to Tuesday evenings, run `schedule set` again. This replaces the
+previous schedule and starts a fresh import. Repeat any `--config` or
+`--builtin-name` option to keep your [template selection](#templates).
 
-The application supports adding reviews to a folder with existing files.
-It reads the existing files and avoids creating duplicates by using the Goodreads book IDs embedded
-in the markdown file links to Goodreads pages.
+```sh
+goodreads-export schedule set ./books --weekday Tue --time 18:30
+goodreads-export schedule get
+```
 
-**Important:** To maintain the integrity of the data, do not remove or modify these Goodreads links.
-The application uses these links, not the file names, to identify the books.
+### Check or stop the schedule
 
-### Author Files
+| Command | What it does |
+| --- | --- |
+| `goodreads-export schedule get` | Show the folder, day, local time and any explicit template selection. |
+| `goodreads-export status` | Check the last successful import and any problem, even offline. |
+| `goodreads-export sync` | Import now using the saved settings. |
+| `goodreads-export login` | Sign in again if needed and import immediately. |
+| `goodreads-export schedule delete` | Remove the job and its runner. Keep the books and browser profile. |
 
-The links within the files serve as author IDs and should not be altered.
-The author's name is sourced from the link within each file, rather than from the file's name.
+If your session expires, a desktop notification prompts you to run
+`goodreads-export login` when notifications are available. If `status` reports
+HTTP 403, use the same command. Both setup and `login` retry in a visible
+Chromium window if Goodreads blocks the background browser.
 
-### Merging Different Author Names
+For monitoring, `status` returns exit code 1 if an import fails, if 25 minutes
+pass without a successful import after the scheduled time, or if the
+schedule is missing or unreadable. Use
+`goodreads-export sync` to retry a failed or missed import.
 
-Goodreads may have various spellings or language versions of an author's name.
-This application allows for merging these into a single 'primary' author file.
+## Import a CSV
 
-- Consolidate all author names by copying their links into one primary author file.
-- Ensure the first link in this file is the 'primary' name of the author.
-- To merge author names without importing new data from Goodreads, use the `--merge` option.
-This will only perform the merging of author names, eliminating the necessity to specify a Goodreads export file.
+On the [Goodreads export page](https://www.goodreads.com/review/import),
+choose **Export Library** and download the CSV when it's ready. From the
+download folder, import it into a new folder or point the command at an
+existing folder in your vault.
 
-## Command Line Interface
-??? note "goodreads-export --help"
-    ![help.png](images/help.png)
+```sh
+mkdir books
+goodreads-export import ./books -i goodreads_library_export.csv
+```
 
-??? note "goodreads-export import --help"
-    ![help-import.png](images/help-import.png)
+Without `-i`, the command looks for `goodreads_library_export.csv` in the current directory.
 
-If the script is executed in a directory containing the Goodreads export file (`goodreads_library_export.csv`)
-without any parameters, as follows:
+## Browse your library
 
-    goodreads-export import .
+Open `reviews/` for books you've rated or reviewed and `toread/` for books
+with neither a rating nor a review. Follow a link to a note in `authors/`
+or to a series note alongside the books. In Obsidian, backlinks show the
+other books that link to that author or series.
 
-This command will generate subfolders within the current directory: `reviews`, `toread`, and `authors`,
-each populated with corresponding markdown files.
+??? note "Book review in Obsidian"
+    ![Equal Rites with links to its author and series](images/goodreads.png)
 
-Alternatively, instead of `.` you can specify a path to a folder within your Obsidian vault where your books are organized,
-and the application will update that location.
+??? note "Author in Obsidian"
+    ![Books and series by Terry Pratchett](images/goodreads-author.png)
 
-### Templates
+??? note "Series in Obsidian"
+    ![Hogfather and Mort in the Death series](images/goodreads-series.png)
 
-This application utilizes [Jinja templates](https://jinja.palletsprojects.com/en/latest/), which are fully customizable.
+Search for `#book/rating5` to find your five-star reads. **Search in Calibre**
+looks up the title in your local [Calibre](https://calibre-ebook.com/) library
+with the Goodreads series name and number removed.
 
-#### Creating and Updating Templates
+## What changes on the next import?
 
-To begin customizing templates, use the `configure` command to create templates in the application's config directory:
+Both import methods read the book ID from the Goodreads link in each note.
+Keep these links intact so the importer can recognize books even after you
+rename their files.
 
-    goodreads-export configure
+The importer adds new books and recreates a book note when its review text
+differs from Goodreads. Changing only a rating or shelf won't refresh the note.
+Removing a book from Goodreads leaves its local note in place.
 
-This command creates templates in the default application config directory (platform-specific location).
-You can then modify these templates as needed.
+!!! warning "Keep personal notes in separate files"
+    Recreating a book note replaces the entire file, including local edits.
+    Link to it from a separate note for thoughts you want to keep.
 
-To specify a custom config directory, use the `--config` or `-c` option:
+### Merge author names
 
-    goodreads-export configure --config /path/to/config
+If you have books by the same author under different spellings, copy the
+Goodreads links from the other author notes into the one you want to keep.
+Put your preferred name first. The next import updates book and series links
+and deletes the redundant author files. Copy any personal text you need before
+merging.
 
-#### Template Files
+To merge immediately without downloading an export, run `goodreads-export merge ./books`.
 
-The templates include:
+## Templates
 
-- `author.jinja` for generating author files.
-- `book.jinja` for creating book files.
-- `series.jinja` for series files.
-- `regex.toml` contains specified regexes to extract data from these files.
+To customize the [Jinja templates](https://jinja.palletsprojects.com/),
+create a `templates` folder inside your books folder using its absolute path.
+Edit the files, then check that the importer can read the resulting notes.
 
-#### Updating Templates Safely
+```sh
+goodreads-export configure --config /path/to/books/templates
+goodreads-export check /path/to/books
+```
 
-The `configure` command intelligently handles template updates:
+`book.jinja`, `author.jinja` and `series.jinja` define filenames and note content.
+`regex.toml` defines how the importer reads them back.
 
-- **Unmodified templates**: Automatically updated when new versions are available.
-- **Modified templates**: New versions are saved as `.latest` files (e.g., `book.jinja.latest`) without overwriting your customizations.
-- **Force updates**: Use `--force` or `-f` to replace all templates, including modified ones.
+By default, `import`, `schedule set`, `check` and `merge` look in the books folder's
+`templates/` directory, then fall back to built-in templates. Use `--config`
+(`-c`) to select another folder or `--builtin-name` to select a built-in set.
+Relative paths for these commands start in the books folder.
 
-When you run `configure` without specifying a built-in template set, it uses the same set that was used when templates were initially created.
-To switch to a different built-in template set, use `--force` along with `--builtin-name`.
+Running `goodreads-export configure` without a path writes to the application's
+config directory. Pass the printed path with `--config` to use those templates.
 
-#### Using Custom Templates
-
-When running `import`, `check`, or `merge` commands, you can specify your custom config folder using the `--config` or `-c` option:
-
-    goodreads-export import . --config /path/to/config
-
-If not specified, the application will look for templates in the default config folder or use built-in templates if the templates were not copied with `configure` command.
+Run `configure` again with the same path to update unmodified templates.
+For files it detects as modified, it saves new versions alongside them with
+a `.latest` suffix. Review those changes before applying them. To switch sets,
+use `--builtin-name` with `--force` (`-f`). **This overwrites local customizations.**
