@@ -445,7 +445,7 @@ def _apply_import(
 def main(ctx: click.Context) -> None:
     """Create markdown files from https://www.goodreads.com/ CSV export.
 
-    Documentation https://andgineer.github.io/goodreads-export/en/
+    Documentation https://andgineer.github.io/goodreads-export/
 
     To see help on the commands use `goodreads-export COMMAND --help`.
     For example: `goodreads-export import --help`.
@@ -489,7 +489,7 @@ def import_(  # noqa: PLR0913
     BOOKS_FOLDER
     Folder where we put result. Do not change existed files except authors merge if necessary.
 
-    See details in https://andgineer.github.io/goodreads-export/en/
+    See details in https://andgineer.github.io/goodreads-export/
     """
     try:
         log = Log(verbose)
@@ -566,7 +566,7 @@ def merge(
 
     Unlike `import` do not need goodreads file.
 
-    See https://andgineer.github.io/goodreads-export/en/ for details.
+    See https://andgineer.github.io/goodreads-export/ for details.
     """
     try:
         log = Log(verbose)
@@ -617,7 +617,7 @@ def configure(
     Updates templates that user did not modify.
     For modified templates, creates new version files with .latest extension.
 
-    See https://andgineer.github.io/goodreads-export/en/ for details.
+    See https://andgineer.github.io/goodreads-export/ for details.
     """
     try:
         log = Log(verbose)

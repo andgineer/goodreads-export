@@ -44,7 +44,7 @@ file = "LICENSE.txt"
 
 [project.urls]
 Homepage = "https://github.com/andgineer/goodreads-export"
-documentation = "https://andgineer.github.io/goodreads-export/en/"
+documentation = "https://andgineer.github.io/goodreads-export/"
 
 [project.scripts]
 goodreads-export = "goodreads_export.main:main"

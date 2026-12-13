@@ -6,6 +6,8 @@
 #   build-docs.sh --copy-assets <lang> # Copy assets only (use before mkdocs serve)
 #
 
+set -e
+
 LANGUAGES="en ru"
 
 # Parse arguments
@@ -18,11 +20,12 @@ fi
 
 rm -rf site
 
-for lang in $LANGUAGES; do  # en should be the first language as it clears the root of the site
+# Keep all languages together in the same site.
+for lang in $LANGUAGES; do
     scripts/docs-render-config.sh $lang
     if [ $lang != "en" ]; then
-        cp -r ./docs/src/en/images/ ./docs/src/$lang/images/ || true
-#        cp ./docs/src/en/reference.md ./docs/src/$lang/reference.md || true
+        mkdir -p "./docs/src/$lang/images"
+        cp -R ./docs/src/en/images/. "./docs/src/$lang/images/"
     fi
     if [ "$COPY_ASSETS_ONLY" != true ]; then
         mkdocs build --dirty --config-file docs/_mkdocs.yml
