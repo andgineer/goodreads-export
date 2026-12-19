@@ -3,6 +3,7 @@
 import os
 import sys
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from time import time
 
@@ -89,6 +90,15 @@ BUILTIN_TEMPLATES_NAME_OPTION = click.option(
     default=None,
     help=f"""Name of the built-in template. Use `{DEFAULT_BUILTIN_TEMPLATE}` if not specified.""",
     nargs=1,
+)
+
+
+PRUNE_OPTION = click.option(
+    "--prune",
+    is_flag=True,
+    default=False,
+    help="""Delete files of books you removed from Goodreads if they are still to-read
+or duplicate the review of another edition. Other books you have read are kept.""",
 )
 
 
@@ -412,12 +422,14 @@ def _select_templates(
     return loader.load_builtin()
 
 
-def _apply_import(
+def _apply_import(  # noqa: PLR0913
     log: Log,
     books_folder: Path,
     books: GoodreadsBooks,
     config_folder: Path | None,
     builtin_name: str | None,
+    *,
+    prune: bool = False,
 ) -> None:
     if not books_folder.is_dir():
         raise ValueError(f"Books folder '{books_folder}' is missing or is not a directory.")
@@ -437,6 +449,9 @@ def _apply_import(
         f"{library.stat.authors_added} author files.",
         f"Renamed {library.stat.authors_renamed} authors.",
     )
+    if prune:
+        library.prune(books)
+        print(f"Deleted {library.stat.books_deleted} book files.")
 
 
 @click.group(invoke_without_command=True)
@@ -466,6 +481,7 @@ def main(ctx: click.Context) -> None:
 @CONFIG_OPTION
 @TEMPLATES_FOLDER_OPTION
 @BUILTIN_TEMPLATES_NAME_OPTION
+@PRUNE_OPTION
 @click.option(
     "--in",
     "-i",
@@ -483,11 +499,13 @@ def import_(  # noqa: PLR0913
     config_folder: Path | None,
     templates_folder: Path | None,
     builtin_name: str | None,
+    prune: bool,
 ) -> None:
     """Convert goodreads export CSV file to markdown files.
 
     BOOKS_FOLDER
-    Folder where we put result. Do not change existed files except authors merge if necessary.
+    Folder where we put result. Do not change existed files except authors merge if necessary
+    and `--prune`.
 
     See details in https://andgineer.github.io/goodreads-export/
     """
@@ -506,7 +524,7 @@ def import_(  # noqa: PLR0913
         print(f" loaded {len(books)} reviews.")
         # Use config_folder if provided, otherwise fall back to templates_folder
         templates_path = config_folder if config_folder is not None else templates_folder
-        _apply_import(log, books_folder, books, templates_path, builtin_name)
+        _apply_import(log, books_folder, books, templates_path, builtin_name, prune=prune)
     except Exception as exc:  # noqa: BLE001
         print(f"\n{exc}")
         sys.exit(1)
@@ -655,13 +673,19 @@ def configure(
         sys.exit(1)
 
 
-def _apply_scheduled_import(settings: scheduled_import.Schedule, books: GoodreadsBooks) -> None:
+def _apply_scheduled_import(
+    settings: scheduled_import.Schedule,
+    books: GoodreadsBooks,
+    *,
+    prune: bool = False,
+) -> None:
     _apply_import(
         Log(),
         Path(settings.target),
         books,
         Path(settings.config) if settings.config is not None else None,
         settings.builtin_name,
+        prune=prune,
     )
 
 
@@ -747,10 +771,11 @@ def schedule_delete() -> None:
 
 @main.command()
 @click.option("--scheduled", is_flag=True, hidden=True)
-def sync(scheduled: bool) -> None:
+@PRUNE_OPTION
+def sync(scheduled: bool, prune: bool) -> None:
     """Run an import using the saved schedule settings."""
     try:
-        scheduled_import.sync(_apply_scheduled_import, scheduled=scheduled)
+        scheduled_import.sync(partial(_apply_scheduled_import, prune=prune), scheduled=scheduled)
     except (OSError, RuntimeError) as exc:
         raise click.ClickException(str(exc)) from exc
 

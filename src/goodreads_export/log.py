@@ -44,12 +44,15 @@ class Log:
         self.in_progress = True
         if not self._verbose:
             self.progress_bar[title] = {
+                # disable=None hides the bar when the output is not a terminal, e.g. a job log
                 "title": tqdm(
+                    disable=None,
                     bar_format="{desc}",
                     leave=False,
                     position=self.position + 1,
                 ),
                 "bar": tqdm(
+                    disable=None,
                     total=num,
                     desc=title,
                     unit=f" {unit}",

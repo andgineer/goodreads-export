@@ -11,6 +11,11 @@ from goodreads_export.series_file import SeriesFile
 from goodreads_export.templates import BookTemplate
 
 
+def strip_series(title: str) -> str:
+    """Return the title without a trailing Goodreads series annotation."""
+    return re.sub(r"\s*\([^()]+,\s*#\d+(?:\.\d+)?\)\s*$", "", title) or title
+
+
 class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
     """Book's object."""
 
@@ -152,8 +157,7 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
     @property
     def title_without_series(self) -> str:
         """Return the title without a trailing Goodreads series annotation."""
-        title = self.title or ""
-        return re.sub(r"\s*\([^()]+,\s*#\d+(?:\.\d+)?\)\s*$", "", title) or title
+        return strip_series(self.title or "")
 
     @property
     def series(self) -> list[SeriesFile]:

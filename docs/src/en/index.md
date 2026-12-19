@@ -108,11 +108,34 @@ rename their files.
 
 The importer adds new books and recreates a book note when its review text
 differs from Goodreads. Changing only a rating or shelf won't refresh the note.
-Removing a book from Goodreads leaves its local note in place.
+Removing a book from Goodreads leaves its local note in place unless you use `--prune`.
 
 !!! warning "Keep personal notes in separate files"
     Recreating a book note replaces the entire file, including local edits.
     Link to it from a separate note for thoughts you want to keep.
+
+### Delete books you removed from Goodreads {#prune}
+
+Add `--prune` to a manual import to clean up after removing books from Goodreads:
+
+```sh
+goodreads-export sync --prune
+goodreads-export import ./books -i goodreads_library_export.csv --prune
+```
+
+Use `sync` if you've set up weekly imports, or `import` if you have a CSV.
+After importing, the command **permanently deletes** the note of a book missing from the export if:
+
+- it's in `toread/`, has the `#book/to-read` tag, and has no rating or review;
+- or it's another edition of a book in the export, with the same author and review.
+
+All other notes stay, including books you read and later removed from Goodreads.
+Author and series notes stay too. The command lists every file it deletes.
+Weekly scheduled imports never delete books.
+
+The importer doesn't refresh a note when only its shelf or rating changes. If you
+finished a to-read book without reviewing it and then removed it from Goodreads,
+its note may still look unread and be deleted.
 
 ### Merge author names
 

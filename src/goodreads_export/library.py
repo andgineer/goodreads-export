@@ -1,10 +1,11 @@
 """Library of books."""
 
 import os
+import re
 from pathlib import Path
 
 from goodreads_export.author_file import AuthorFile
-from goodreads_export.book_file import BookFile
+from goodreads_export.book_file import BookFile, strip_series
 from goodreads_export.data_file import ParseError
 from goodreads_export.goodreads_book import Book, GoodreadsBooks
 from goodreads_export.log import Log
@@ -20,6 +21,12 @@ SUBFOLDERS = {
 
 BOOKS_SUBFOLDERS = [SUBFOLDERS["reviews"], SUBFOLDERS["toread"]]
 
+TO_READ_TAG = re.compile(r"#book/to-read(?![\w/-])")
+RATING_TAG = re.compile(r"#book/rating\d")
+VOLUME_NUMBER = re.compile(r"#(\d+(?:\.\d+)?)")
+# Shorter reviews ("Great!") can be the same for different books of one author.
+MIN_DISTINCTIVE_REVIEW_LENGTH = 100
+
 
 def normalize_review(review: str | None) -> str:
     """Normalize review text by removing extra whitespace and standardizing escaping."""
@@ -33,6 +40,32 @@ def normalize_review(review: str | None) -> str:
         if cleaned_line := cleaned_line.replace("\\", ""):
             lines.append(cleaned_line)
     return "\n".join(lines)
+
+
+def is_unread(book: BookFile) -> bool:
+    """Return True only if the file proves the book was never read.
+
+    The `toread` folder is not a proof: it also holds read books without rating and review.
+    """
+    return (
+        book.folder is not None
+        and book.folder.name == SUBFOLDERS["toread"]
+        and book.review == ""
+        and TO_READ_TAG.search(book.content) is not None
+        and RATING_TAG.search(book.content) is None
+    )
+
+
+def is_same_book(title: str, other_title: str, review: str) -> bool:
+    """Return True if books of one author with the same `review` are editions of one book."""
+    volume = VOLUME_NUMBER.search(title)
+    other_volume = VOLUME_NUMBER.search(other_title)
+    if volume and other_volume and volume[1] != other_volume[1]:
+        return False
+    return (
+        len(review) >= MIN_DISTINCTIVE_REVIEW_LENGTH
+        or strip_series(title).casefold() == strip_series(other_title).casefold()
+    )
 
 
 class Library:
@@ -116,10 +149,6 @@ class Library:
             if book.author in self.authors and book.author != (
                 primary_author := self.authors[book.author].name
             ):
-                self.log.progress_description(
-                    authors_bar_title,
-                    f"Author name `{book.author}` changed to `{primary_author}`",
-                )
                 book.author = primary_author
 
             need_book_update = False
@@ -154,6 +183,39 @@ class Library:
                     self.stat.books_added += 1
                 self.log.debug(f"Saved book `{book.title}` to file {added_file_path} ")
         self.log.close_progress()
+
+    def prune(self, books: GoodreadsBooks) -> None:
+        """Delete unread books and duplicated editions that are absent from `books`.
+
+        Call after `dump`, which replaces author names in `books` with the primary ones.
+        """
+        exported_ids = {book.book_id for book in books}
+        if self.books and self.books.keys().isdisjoint(exported_ids):
+            raise ValueError(
+                "Nothing deleted: the Goodreads export has no books from this folder.",
+            )
+        exported_titles: dict[tuple[str, str], list[str]] = {}
+        for book in books:
+            if review := normalize_review(book.review):
+                exported_titles.setdefault((book.author, review), []).append(book.title)
+
+        for book_id, book_file in list(self.books.items()):
+            if book_id in exported_ids:
+                continue
+            review = normalize_review(book_file.review)
+            if is_unread(book_file):
+                reason = "to-read"
+            elif any(
+                is_same_book(book_file.title or "", title, review)
+                for title in exported_titles.get((book_file.author.name, review), [])
+            ):
+                reason = "duplicate"
+            else:
+                continue
+            book_file.delete_file()
+            del self.books[book_id]
+            self.stat.books_deleted += 1
+            self.log.info(f"Deleted {reason} book file {book_file.path}")
 
     def create_book_file(self, book: Book) -> str:
         """Create book file.
