@@ -1,0 +1,677 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Andrey Sorokin">
+      
+      
+        <link rel="canonical" href="https://andgineer.github.io/goodreads-export/">
+      
+      
+      
+      
+        
+          <link rel="alternate" href="/goodreads-export/" hreflang="en">
+        
+          <link rel="alternate" href="/goodreads-export/ru/" hreflang="ru">
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>goodreads-export</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#goodreads-markdown" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="." title="goodreads-export" class="md-header__button md-logo" aria-label="goodreads-export" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            goodreads-export
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Из Goodreads в Markdown
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="/goodreads-export/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/goodreads-export/ru/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/andgineer/goodreads-export" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    goodreads-export
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="." title="goodreads-export" class="md-nav__button md-logo" aria-label="goodreads-export" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    goodreads-export
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/andgineer/goodreads-export" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    goodreads-export
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Из Goodreads в Markdown
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="." class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Из Goodreads в Markdown
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Быстрый старт
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Быстрый старт">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schedule-a-weekly-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Еженедельный импорт
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#manage-schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Управление расписанием
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import-a-csv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Импорт из CSV
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как устроена библиотека
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что изменится при следующем импорте
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Что изменится при следующем импорте">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prune" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как убрать книги, удалённые из Goodreads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как объединить разные варианты имени автора
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Шаблоны
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="goodreads-markdown">Из Goodreads в Markdown</h1>
+<p>Напишите рецензию на Goodreads, и после ближайшего еженедельного импорта
+она появится в вашем хранилище <a href="https://obsidian.md/">Obsidian</a>. Для каждой
+книги goodreads-export создаёт отдельную заметку в Markdown со ссылками
+на Goodreads, автора и серию. Полки и оценки становятся тегами.</p>
+<h2 id="quick-start">Быстрый старт</h2>
+<p><a href="https://docs.astral.sh/uv/getting-started/installation/">Установите uv</a> и выполните команду</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>goodreads-export
+</code></pre></div>
+<p>Для разового импорта из CSV пропусте настройку
+расписания <a href="#import-a-csv">и перейдите к ручному импорту</a>.</p>
+<h3 id="schedule-a-weekly-import">Еженедельный импорт</h3>
+<p>В терминале перейдите в папку хранилища Obsidian или туда, где вы храните
+заметки. Если папка для книг уже есть, пропустите <code>mkdir</code> и укажите путь к ней
+вместо <code>./books</code>.</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>books
+goodreads-export<span class="w"> </span>schedule<span class="w"> </span><span class="nb">set</span><span class="w"> </span>./books
+</code></pre></div>
+<p>При необходимости программа сама скачает Chromium. Если откроется окно
+браузера, войдите в Goodreads и дождитесь завершения команды.
+Программа проверит доступ, настроит расписание и сразу импортирует библиотеку.
+Для следующих запусков она сохранит отдельный профиль браузера за пределами
+папки с книгами.</p>
+<p>Если вы запускаете программу из отдельного виртуального окружения, добавьте
+к <code>schedule set</code> параметр <code>--venv</code>, чтобы задание использовало это окружение.</p>
+<p>По умолчанию импорт запускается <strong>по пятницам в 03:00 по местному времени</strong>.
+Задание выполняется от вашего имени через launchd в macOS, пользовательский
+таймер systemd в Linux или планировщик заданий Windows. После настройки
+терминал и Obsidian можно закрыть.</p>
+<p>Чтобы перенести импорт на вечер вторника, ещё раз выполните <code>schedule set</code>.
+Команда заменит прежнее расписание и сразу запустит импорт. Если вы выбирали
+<a href="#templates">шаблоны</a> через <code>--config</code> или <code>--builtin-name</code>, укажите этот
+параметр снова.</p>
+<div class="highlight"><pre><span></span><code>goodreads-export<span class="w"> </span>schedule<span class="w"> </span><span class="nb">set</span><span class="w"> </span>./books<span class="w"> </span>--weekday<span class="w"> </span>Tue<span class="w"> </span>--time<span class="w"> </span><span class="m">18</span>:30
+goodreads-export<span class="w"> </span>schedule<span class="w"> </span>get
+</code></pre></div>
+<h3 id="manage-schedule">Управление расписанием</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>goodreads-export schedule get</code></td>
+<td>Показать папку, день, местное время и явно выбранные шаблоны.</td>
+</tr>
+<tr>
+<td><code>goodreads-export status</code></td>
+<td>Узнать время последнего успешного импорта и причину сбоя даже без интернета.</td>
+</tr>
+<tr>
+<td><code>goodreads-export sync</code></td>
+<td>Запустить импорт с сохранёнными настройками.</td>
+</tr>
+<tr>
+<td><code>goodreads-export login</code></td>
+<td>При необходимости снова войти в Goodreads и сразу импортировать библиотеку.</td>
+</tr>
+<tr>
+<td><code>goodreads-export schedule delete</code></td>
+<td>Удалить задание и скрипт запуска. Книги и профиль браузера сохранятся.</td>
+</tr>
+</tbody>
+</table>
+<p>Когда сеанс Goodreads истечёт, выполните <code>goodreads-export login</code>.
+Если в системе доступны уведомления, программа напомнит об этом.
+Эта же команда поможет при ошибке HTTP 403. Если Goodreads блокирует фоновый
+запрос, при настройке расписания и при запуске <code>login</code> программа повторит
+попытку в открытом окне Chromium.</p>
+<p>Для мониторинга можно использовать код возврата команды <code>status</code>. Она вернёт 1,
+если импорт завершился с ошибкой или не завершился за 25 минут с назначенного
+времени. Тот же код означает, что расписание отсутствует или его не удалось
+прочитать. Чтобы повторить импорт вручную,
+выполните <code>goodreads-export sync</code>.</p>
+<h2 id="import-a-csv">Импорт из CSV</h2>
+<p>На <a href="https://www.goodreads.com/review/import">странице экспорта Goodreads</a>
+нажмите <strong>Export Library</strong> и скачайте готовый CSV. В папке загрузок выполните
+следующие команды или укажите путь к существующей папке в хранилище вместо
+<code>./books</code>.</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>books
+goodreads-export<span class="w"> </span>import<span class="w"> </span>./books<span class="w"> </span>-i<span class="w"> </span>goodreads_library_export.csv
+</code></pre></div>
+<p>Без параметра <code>-i</code> программа ищет файл <code>goodreads_library_export.csv</code> в текущей папке.</p>
+<h2 id="library">Как устроена библиотека</h2>
+<p>В <code>reviews/</code> попадают книги, которым вы поставили оценку или написали рецензию.
+Остальные книги попадают в <code>toread/</code>. Из заметки о книге можно перейти к автору
+в папке <code>authors/</code> или к серии в той же папке, что и книга. Обратные ссылки
+в Obsidian покажут другие книги этого автора или серии.</p>
+<details class="note">
+<summary>Рецензия в Obsidian</summary>
+<p><img alt="Ссылки на автора и серии в заметке о книге Equal Rites" src="images/goodreads.png" /></p>
+</details>
+<details class="note">
+<summary>Автор в Obsidian</summary>
+<p><img alt="Книги и серии Терри Пратчетта" src="images/goodreads-author.png" /></p>
+</details>
+<details class="note">
+<summary>Серия в Obsidian</summary>
+<p><img alt="Книги Hogfather и Mort в серии Death" src="images/goodreads-series.png" /></p>
+</details>
+<p>По тегу <code>#book/rating5</code> можно найти все книги с оценкой пять звёзд.
+Ссылка <strong>Search in Calibre</strong> ищет книгу в вашей библиотеке
+<a href="https://calibre-ebook.com/">Calibre</a> по названию без серии и номера тома.</p>
+<h2 id="updates">Что изменится при следующем импорте</h2>
+<p>При обоих способах импорта программа находит книгу по идентификатору
+в ссылке на Goodreads. Сохраняйте эти ссылки, чтобы программа узнавала
+книги даже после переименования файлов.</p>
+<p>Программа добавляет новые книги и заново создаёт заметку, если текст рецензии
+отличается от версии на Goodreads. Если изменилась только оценка или полка,
+заметка останется прежней. При удалении книги из Goodreads её файл сохранится,
+если не указать <code>--prune</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Храните личные записи отдельно</p>
+<p>При обновлении рецензии программа заменяет весь файл, включая ваши правки.
+Для собственных записей создайте отдельную заметку со ссылкой на книгу.</p>
+</div>
+<h3 id="prune">Как убрать книги, удалённые из Goodreads</h3>
+<p>Чтобы убрать заметки об удалённых из Goodreads книгах, добавьте <code>--prune</code>
+при ручном импорте:</p>
+<div class="highlight"><pre><span></span><code>goodreads-export<span class="w"> </span>sync<span class="w"> </span>--prune
+goodreads-export<span class="w"> </span>import<span class="w"> </span>./books<span class="w"> </span>-i<span class="w"> </span>goodreads_library_export.csv<span class="w"> </span>--prune
+</code></pre></div>
+<p>Команда <code>sync</code> подойдёт, если настроен еженедельный импорт, а <code>import</code> — если
+у вас есть CSV. После импорта программа <strong>безвозвратно удалит</strong> заметку о книге,
+которой нет в экспорте, если:</p>
+<ul>
+<li>заметка лежит в <code>toread/</code>, содержит тег <code>#book/to-read</code>, а оценки и рецензии нет;</li>
+<li>или это другое издание книги из экспорта с тем же автором и той же рецензией.</li>
+</ul>
+<p>Остальные заметки сохранятся, в том числе о прочитанных книгах, которые вы потом
+удалили из Goodreads. Заметки об авторах и сериях тоже останутся. Программа выведет
+список удалённых файлов. Еженедельный импорт по расписанию книги не удаляет.</p>
+<p>Если изменилась только полка или оценка, программа не обновляет заметку. Поэтому
+книга, которую вы прочли без рецензии, а затем удалили из Goodreads, может
+по-прежнему выглядеть непрочитанной, и её заметка будет удалена.</p>
+<h3 id="merge">Как объединить разные варианты имени автора</h3>
+<p>Если имя одного автора встречается в разных написаниях, скопируйте ссылки
+на Goodreads из остальных заметок об авторе в ту, которую хотите оставить.
+Поставьте ссылку с предпочтительным именем первой. При следующем импорте
+программа обновит ссылки в книгах и сериях и удалит лишние файлы автора.
+Заранее перенесите из них свои записи.</p>
+<p>Чтобы объединить имена сразу без загрузки CSV, выполните <code>goodreads-export merge ./books</code>.</p>
+<h2 id="templates">Шаблоны</h2>
+<p>Чтобы настроить <a href="https://jinja.palletsprojects.com/">шаблоны Jinja</a>,
+укажите абсолютный путь к папке <code>templates</code> внутри папки с книгами.
+После создания шаблонов отредактируйте их и проверьте, что программа
+сможет прочитать получившиеся заметки.</p>
+<div class="highlight"><pre><span></span><code>goodreads-export<span class="w"> </span>configure<span class="w"> </span>--config<span class="w"> </span>/path/to/books/templates
+goodreads-export<span class="w"> </span>check<span class="w"> </span>/path/to/books
+</code></pre></div>
+<p>Файлы <code>book.jinja</code>, <code>author.jinja</code> и <code>series.jinja</code> задают имена и содержимое
+файлов. Правила чтения заметок хранятся в <code>regex.toml</code>.</p>
+<p>Команды <code>import</code>, <code>schedule set</code>, <code>check</code> и <code>merge</code> по умолчанию ищут шаблоны
+в подпапке <code>templates/</code> папки с книгами. Если её нет, программа использует
+встроенные шаблоны. Другую папку можно указать через <code>--config</code> (<code>-c</code>),
+а встроенный набор — через <code>--builtin-name</code>. Относительные пути в этих
+командах отсчитываются от папки с книгами.</p>
+<p>Без указания пути команда <code>goodreads-export configure</code> создаёт шаблоны в папке
+настроек приложения. Чтобы использовать эти шаблоны, передайте выведенный
+путь через <code>--config</code>.</p>
+<p>Для обновления шаблонов повторите <code>configure</code> с тем же путём. Программа
+обновит неизменённые файлы. Если она обнаружит ваши правки, то сохранит новую
+версию рядом с суффиксом <code>.latest</code>. Сравните файлы перед заменой. Чтобы сменить
+набор, укажите <code>--builtin-name</code> вместе с <code>--force</code> (<code>-f</code>).
+<strong>При этом все ваши изменения в шаблонах будут потеряны.</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["toc.integrate", "navigation.tracking", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
