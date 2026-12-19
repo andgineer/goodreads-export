@@ -48,8 +48,7 @@ dev = [
     "pymdown-extensions",
     # lint
     "pre-commit",
-    "mypy",
-    "pip",  # `mypy --install-types` runs pip to install the stubs
+    "pyrefly>=0.50.0",
     # test
     "pytest",
     "pytest-asyncio",
