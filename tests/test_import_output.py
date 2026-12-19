@@ -1,5 +1,6 @@
 """Test what the import prints when its output goes to a log file."""
 
+import os
 import subprocess
 import sys
 
@@ -29,9 +30,10 @@ def test_log_has_only_summary_and_author_synonym_is_applied(tmp_path):
             ],
             capture_output=True,
             encoding="utf-8",
-            env={"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
-            check=True,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
+            check=False,
         )
+        assert result.returncode == 0, result.stdout + result.stderr
         assert "changed to" not in result.stdout + result.stderr
         assert "Renamed 0 authors." in result.stdout
         if not verbose:
