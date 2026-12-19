@@ -39,6 +39,24 @@ authors = [
     { name = "Andrey Sorokin", email = "andrey@sorokin.engineer" },
 ]
 
+[dependency-groups]
+dev = [
+    # docs
+    "mkdocs",
+    "mkdocs-awesome-pages-plugin",
+    "mkdocs-material",
+    "pymdown-extensions",
+    # lint
+    "pre-commit",
+    "mypy",
+    "pip",  # `mypy --install-types` runs pip to install the stubs
+    # test
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "coveralls",
+]
+
 [project.license]
 file = "LICENSE.txt"
 

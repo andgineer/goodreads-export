@@ -3,4 +3,4 @@
 rm -rf build/*
 rm -rf dist/*
 scripts/build.sh
-python3 -m twine upload --verbose dist/*
+uvx twine upload --verbose dist/*

@@ -30,8 +30,7 @@ if [[ ! -d ${VENV_FOLDER} ]] ; then
       START_TIME=$(date +%s)
 
       . ${VENV_FOLDER}/bin/activate
-      uv pip install --upgrade pip
-      uv pip install -r requirements.dev.txt
+      uv sync --frozen --python ${VENV_FOLDER}  # keep this python even if uv pins another one
 
       END_TIME=$(date +%s)
       echo "Environment created in $((END_TIME - $START_TIME)) seconds"

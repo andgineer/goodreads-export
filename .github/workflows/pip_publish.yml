@@ -1,4 +1,4 @@
-# This workflows will upload a Python Package using Twine when a version tag is pushed
+# This workflows will upload a Python Package when a version tag is pushed
 # To publish new version use `scripts/verup.sh`
 # Put you pypi credentials (PYPI_USERNAME, PYPI_PASSWORD) into the github repository secrets
 # For more information see: https://help.github.com/en/actions/language-and-framework-guides/using-python-with-github-actions#publishing-to-package-registries
@@ -26,17 +26,16 @@ jobs:
       uses: actions/setup-python@v5
       with:
         python-version: ${{ env.PRIMARY_PYTHON_VERSION  }}
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install build twine
-    - name: Build and publish
-      env:
-        TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
-        TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-      run: |
-        python -m build
-        twine upload dist/*
+    - name: Install uv environment
+      uses: andgineer/uv-venv@v3
+    - name: Build package
+      run: uv build
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        user: ${{ secrets.PYPI_USERNAME }}
+        password: ${{ secrets.PYPI_PASSWORD }}
+        packages-dir: dist
     - name: Create Release
       id: create_release
       uses: actions/create-release@v1

@@ -31,9 +31,8 @@ ver-release:
 .HELP: reqs  ## Upgrade requirements including pre-commit
 reqs:
 	pre-commit autoupdate
-	bash ./scripts/compile_requirements.sh
-	pip install -r requirements.txt
-	pip install -r requirements.dev.txt
+	uv lock --upgrade
+	uv sync --frozen --python .venv
 
 .HELP: refresh ## Refresh test resources
 refresh:

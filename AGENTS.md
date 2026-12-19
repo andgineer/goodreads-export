@@ -39,14 +39,20 @@ source ./activate.sh
 | Run one test file | `pytest tests/test_library.py` |
 | Lint, format and type-check | `pre-commit run --all-files` |
 | Install the commit hooks | `pre-commit install` |
-| Install the package in editable mode | `uv pip install -e .` |
-| Upgrade requirements and hooks | `make reqs` |
+| Sync the environment with `uv.lock` | `uv sync --frozen --python .venv` |
+| Upgrade `uv.lock`, the environment and hooks | `make reqs` |
 | Refresh test resources | `make refresh` |
 | Preview the docs | `make docs` or `make docs ru` |
 | List all targets | `make help` |
 
 **Always check code with `pre-commit run --all-files`. Never run ruff or mypy directly.** It skips
 untracked files, so `git add` new ones first.
+
+## Dependencies
+
+`pyproject.toml` declares dependencies: runtime ones in `project.dependencies`, development tools in
+the `dev` group. `uv.lock` pins them for local work and CI. After editing dependencies run `uv lock`
+and sync the environment, and commit both files.
 
 ## Code style
 
