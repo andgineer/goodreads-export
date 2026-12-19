@@ -1,40 +1,68 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
-- Source: `src/goodreads_export/` (CLI in `main.py`, core in `library.py`, parsing in `goodreads_book.py`, templates in `templates.py` and `templates/`).
-- Tests: `tests/` with fixtures in `tests/conftest.py` and sample data under `tests/resources/`.
-- Docs: `docs/` (MkDocs); helper scripts in `scripts/`.
-- Entry point: console script `goodreads-export` (see `pyproject.toml`).
+Python CLI that turns a Goodreads library export into linked Markdown notes for Obsidian.
 
-## Build, Test, and Development Commands
-- Create/activate env: `. ./activate.sh` (uses uv; installs dev deps and the package editable).
-- Lint/format locally: `pre-commit install` then `pre-commit run -a`.
-- Run tests: `pytest -q` or with coverage `pytest -q --cov=goodreads_export`.
-- Docs: `make docs` (builds and serves MkDocs), `make docs-src` (docstrings site).
-- Version bump (maintainers): `make ver-bug|ver-feature|ver-release`.
-- Useful: `make help` to list available targets.
+`CLAUDE.md` is a symlink to this file. Edit only `AGENTS.md`.
 
-## Coding Style & Naming Conventions
-- Language: Python 3.11+ (dev uses 3.12). Use type hints throughout.
-- Indent with 4 spaces; target line length 100.
-- Names: modules/files `snake_case.py`, functions/variables `snake_case`, classes `PascalCase`.
-- Tools: Ruff (lint + format), MyPy (types). Flake8/pylint config exists for CI parity.
+## Specs
 
-## Testing Guidelines
-- Framework: Pytest with doctests enabled (`pytest.ini` sets `--doctest-modules`).
-- Place tests in `tests/test_*.py`; mirror module names where possible.
-- Use resources under `tests/resources/`; refresh via `make refresh` when fixtures change.
-- Aim to keep coverage stable or increasing; prefer unit-level tests near changed code.
+Read the relevant spec before changing behavior, and update it when a decision changes.
 
-## Commit & Pull Request Guidelines
-- Messages: concise, imperative (“Add X”, “Fix Y”); reference issues (`#123` or link). No strict conventional-commits in history.
-- PRs: include a clear description, linked issues, and before/after notes for CLI or docs changes; add/adjust tests and docs.
-- Hygiene: run `pre-commit run -a` and `pytest` locally; ensure CI is green. Do not commit personal Goodreads exports.
-- Versioning: do not hand-edit versions; maintainers use `make ver-*` which tags and updates `src/goodreads_export/version.py`.
+- [specs/architecture.md](specs/architecture.md): overall design and data flow
+- [specs/library.md](specs/library.md): matching, updating, author merging and deletion rules
+- [specs/templates.md](specs/templates.md): template sets and customization
+- [specs/scheduled-goodreads-import.md](specs/scheduled-goodreads-import.md): weekly download and health
 
-## Security & Configuration Tips
-- The tool operates on exported CSVs; avoid committing real user data. Use `tests/resources/` for examples.
-- CLI examples:
-  - Import: `goodreads-export import ./books -i ./goodreads_library_export.csv`
-  - Check templates: `goodreads-export check -t ./templates`
-  - Init templates: `goodreads-export init ./books -t ./templates -b default`
+Specs hold architectural decisions and business rules for the current state only. No function
+signatures, field names or change history: the code is the source of truth for details, and git for
+history.
+
+## Project structure
+
+- `src/goodreads_export/`: the package. The CLI and the `goodreads-export` entry point are in `main.py`.
+- `tests/`: shared fixtures in `conftest.py`, sample data in `resources/`.
+- `docs/src/en/` and `docs/src/ru/`: user documentation (MkDocs). Keep both languages in step.
+- `scripts/`: maintenance scripts, mostly run through `make`.
+
+## Commands
+
+Activate the virtual environment before running anything. The script must be sourced, and it
+creates the environment with uv on first use:
+
+```bash
+source ./activate.sh
+```
+
+| Task | Command |
+| --- | --- |
+| Run all tests, including doctests | `pytest` |
+| Run one test file | `pytest tests/test_library.py` |
+| Lint, format and type-check | `pre-commit run --all-files` |
+| Install the commit hooks | `pre-commit install` |
+| Install the package in editable mode | `uv pip install -e .` |
+| Upgrade requirements and hooks | `make reqs` |
+| Refresh test resources | `make refresh` |
+| Preview the docs | `make docs` or `make docs ru` |
+| List all targets | `make help` |
+
+**Always check code with `pre-commit run --all-files`. Never run ruff or mypy directly.** It skips
+untracked files, so `git add` new ones first.
+
+## Code style
+
+- Python 3.11+, type hints throughout, line length 100. Ruff and MyPy settings are enforced by
+  pre-commit.
+- CI tests Linux, macOS and Windows. Avoid platform-specific paths, encodings and environments.
+
+## Tests
+
+- Put tests in `tests/test_*.py`, close to the module they cover.
+- Keep coverage stable or rising.
+- Never commit a personal Goodreads export. Use synthetic data.
+
+## Commits and pull requests
+
+- Short imperative messages ("Add X", "Fix Y"). Reference issues when there are any.
+- Describe CLI and documentation changes in the pull request, and update tests and docs with the code.
+- Do not edit the version by hand. Maintainers use `make ver-bug`, `make ver-feature` or
+  `make ver-release`.
