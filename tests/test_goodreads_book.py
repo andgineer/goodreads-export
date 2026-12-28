@@ -93,8 +93,8 @@ def ordered_authors(
     authors = tmp_path / "authors"
     glob = Path.glob
 
-    def ordered_glob(folder: Path, pattern: str):
-        paths = glob(folder, pattern)
+    def ordered_glob(folder: Path, pattern: str, **kwargs):
+        paths = glob(folder, pattern, **kwargs)
         if folder == authors:
             return iter(sorted(paths, reverse=request.param))
         return paths
