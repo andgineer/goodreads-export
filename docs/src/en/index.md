@@ -145,6 +145,7 @@ books link to that page. Spacing alone never renames existing notes.
 
 If you have books by the same author under different spellings, copy the
 Goodreads links from the other author notes into the one you want to keep.
+If a note already lists several names, copy all of its links.
 Put your preferred name first. The next import updates book and series links
 and deletes the redundant author files. Copy any personal text you need before
 merging.

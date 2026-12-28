@@ -86,6 +86,38 @@ def test_author_spacing_does_not_merge_distinct_existing_pages(tmp_path: Path) -
     assert loaded.books["2"].author.name == "Some Author"
 
 
+@pytest.mark.parametrize("preferred_first", [True, False])
+def test_merge_an_author_with_existing_aliases(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, preferred_first: bool
+) -> None:
+    rows = "First,Old,1,5,Good,read,,\nSecond,Preferred,2,4,Great,read,,\n"
+    import_books(tmp_path, rows)
+    authors = tmp_path / "authors"
+    old = authors / "Old.md"
+    preferred = authors / "Preferred.md"
+    alias = Library().author_factory("Alias").content
+    old.write_text(old.read_text(encoding="utf-8") + alias, encoding="utf-8")
+    preferred.write_text(
+        preferred.read_text(encoding="utf-8") + old.read_text(encoding="utf-8") + "My notes\n",
+        encoding="utf-8",
+    )
+    before = preferred.read_bytes()
+    glob = Path.glob
+
+    def ordered_glob(folder: Path, pattern: str):
+        paths = glob(folder, pattern)
+        if folder == authors:
+            return iter(sorted(paths, reverse=preferred_first))
+        return paths
+
+    monkeypatch.setattr(Path, "glob", ordered_glob)
+    import_books(tmp_path, rows + "Third,Alias,3,5,Great,read,,\n")
+    assert list(authors.glob("*.md")) == [preferred]
+    assert preferred.read_bytes() == before
+    loaded = Library(tmp_path)
+    assert {book.author.name for book in loaded.books.values()} == {"Preferred"}
+
+
 def test_success(test_case):
     runner = CliRunner()
     with runner.isolated_filesystem():

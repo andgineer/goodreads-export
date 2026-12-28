@@ -115,20 +115,22 @@ class Library:
         the `primary` name.
         Author files with `non-primary` names will be deleted.
         """
-        for primary_author in [
-            author for author in self.authors.values() if len(set(author.names) - {author.name}) > 0
-        ]:
+        # Look up each page as we go. A previous merge may have turned its name into an alias.
+        for name, primary_author in self.authors.items():
+            if name != primary_author.name:
+                continue
             for author_name in primary_author.names:
-                if (
-                    author_name in self.authors
-                    and (author := self.authors[author_name]) != primary_author
-                ):
-                    self.log.debug(
-                        f"Author `{primary_author.name}` has synonym `{author.name}` to merge",
-                    )
-                    self.stat.authors_renamed += 1
-                    primary_author.merge(self.authors[author_name])
-                    self.authors[author_name] = primary_author
+                author = self.authors.get(author_name)
+                if author is None or author is primary_author:
+                    continue
+                self.log.debug(
+                    f"Author `{primary_author.name}` has synonym `{author.name}` to merge",
+                )
+                self.stat.authors_renamed += 1
+                primary_author.merge(author)
+                for alias in author.names:
+                    if self.authors.get(alias) is author:
+                        self.authors[alias] = primary_author
 
     def _import_author_names(self) -> dict[str, str]:
         """Keep exact spellings and aliases, and reuse unambiguous older author pages."""
