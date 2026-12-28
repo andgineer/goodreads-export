@@ -35,6 +35,9 @@ Goodreads lists the same author under different spellings and translations. The 
 the user resolves this: all names listed on one page are the same person, and the first is the
 primary one.
 
+- Repeated spaces inside new author names collapse to one. Exact names and aliases take priority.
+  If only one existing author matches after collapsing spaces, keep that page and its spelling.
+  Spacing alone never renames or merges existing notes.
 - Books and series move to the primary name, and redundant author pages are deleted.
 - Merging rewrites only the author link and file name, keeping the user's other edits.
 - Goodreads keeps sending the old spelling, so every import translates it silently. Only merges of

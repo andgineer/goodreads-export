@@ -139,6 +139,10 @@ its note may still look unread and be deleted.
 
 ### Merge author names
 
+The importer reduces repeated spaces inside new author names to one. If an existing
+author or alias matches exactly, or only one matches after collapsing spaces, new
+books link to that page. Spacing alone never renames existing notes.
+
 If you have books by the same author under different spellings, copy the
 Goodreads links from the other author notes into the one you want to keep.
 Put your preferred name first. The next import updates book and series links
