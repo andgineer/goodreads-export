@@ -28,6 +28,11 @@ VOLUME_NUMBER = re.compile(r"#(\d+(?:\.\d+)?)")
 MIN_DISTINCTIVE_REVIEW_LENGTH = 100
 
 
+def normalize_author(name: str) -> str:
+    """Collapse repeated spaces inside an exported author name."""
+    return re.sub(r"(?<=\S) {2,}(?=\S)", " ", name)
+
+
 def normalize_review(review: str | None) -> str:
     """Normalize review text by removing extra whitespace and standardizing escaping."""
     if not review:
@@ -125,6 +130,17 @@ class Library:
                     primary_author.merge(self.authors[author_name])
                     self.authors[author_name] = primary_author
 
+    def _import_author_names(self) -> dict[str, str]:
+        """Keep exact spellings and aliases, and reuse unambiguous older author pages."""
+        names = {name: author.name for name, author in self.authors.items()}
+        variants: dict[str, set[str]] = {}
+        for name, primary in names.items():
+            variants.setdefault(normalize_author(name), set()).add(primary)
+        for name, matches in variants.items():
+            if len(matches) == 1:
+                names.setdefault(name, next(iter(matches)))
+        return names
+
     def dump(self, books: GoodreadsBooks) -> None:  # noqa: C901
         """Save `books` to the library folder."""
         assert self.folder is not None, "Cannot save books to None folder"
@@ -141,15 +157,14 @@ class Library:
         )
 
         diff_traced = False
+        author_names = self._import_author_names()
         for book in books:
             self.log.progress(reviews_bar_title)
             self.log.progress_description(reviews_bar_title, f"{book.title}")
+            name = book.author if book.author in author_names else normalize_author(book.author)
+            book.author = author_names.get(name, name)
             if self.stat.register_author(book.author):
                 self.log.progress(authors_bar_title)
-            if book.author in self.authors and book.author != (
-                primary_author := self.authors[book.author].name
-            ):
-                book.author = primary_author
 
             need_book_update = False
             if book.book_id in self.books:
