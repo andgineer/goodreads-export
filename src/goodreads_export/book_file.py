@@ -27,6 +27,7 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
     isbn13: int | None
     review: str | None
     series_titles: list[str]
+    _written_path: Path | None = None
 
     if TYPE_CHECKING:
         # Workaround for mypy bug in property descending thru abstract class
@@ -82,9 +83,7 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
             )
             self.book_id = link_match[book_regex.book_id_group]
             self.title = link_match[book_regex.title_group]
-            self.author = self.library.author_factory(
-                link_match[book_regex.author_group],
-            )
+            self.parse_author(link_match, book_regex.author_group)
         else:
             raise ParseError(
                 f"Cannot extract book information from file content:\n{self._content}",
@@ -104,23 +103,28 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
             else:
                 self.review = ""
 
-    def write(self) -> None:
-        """Write markdown file to path.
+    def update_series_links(self, links: dict[str, str]) -> None:
+        """Only change links to series files that were actually moved."""
+        for old, new in links.items():
+            if old != new:
+                self._content = self.content.replace(f"[[{old}]]", f"[[{new}]]")
 
-        If the file with `author - title.md` already exists, append book ID to the file name.
-        Even if this file also exists that does not matter because that should be the book
-        with the same ID.
-        """
-        assert self.folder is not None, "Cannot write to None folder"
-        assert self.book_id is not None, "Cannot write book not knowing its ID"
-
-        if (self.folder / self.file_name).exists() and self.book_id not in str(
-            self.file_name,
-        ):
+    def reserve_destination(self, source: Path | None, targets: set[Path]) -> None:
+        """Disambiguate two books that map to the same filename."""
+        if self.target_taken(source, targets):
             self.file_name = Path(
                 f"{self.file_name.with_suffix('')} - {self.book_id}{self.file_name.suffix}",
             )
+        super().reserve_destination(source, targets)
+
+    def write(self) -> None:
+        """Only reuse a path already written by this book. The title may contain the ID."""
+        assert self.folder is not None, "Cannot write to None folder"
+        assert self.book_id is not None, "Cannot write book not knowing its ID"
+
+        self.reserve_destination(self._written_path, set())
         super().write()
+        self._written_path = self.path
 
     def create_series_files(self) -> dict[str, Path]:
         """Create series files if they do not exist.
