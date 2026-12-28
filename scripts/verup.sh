@@ -85,7 +85,10 @@ echo $COMMIT_MSG
 echo
 
 git add $VERSION_FILES
-git commit -m "Version $NEW_TAG$COMMIT_MSG"
+# The bump may already be committed if an earlier run failed at the commit hooks
+if ! git diff --cached --quiet; then
+  git commit -m "Version $NEW_TAG$COMMIT_MSG"
+fi
 
 echo "...push"
 git tag $NEW_TAG -m "$COMMIT_MSG"
