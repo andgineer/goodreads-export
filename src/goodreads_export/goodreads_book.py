@@ -23,7 +23,7 @@ class Book:  # pylint: disable=too-few-public-methods,too-many-instance-attribut
     def __init__(self, goodreads: pd.Series) -> None:
         """Init the object from goodreads export."""
         self.title = goodreads["Title"]
-        self.author = goodreads["Author"]
+        self.author = str(goodreads["Author"])
         self.book_id = str(goodreads["Book Id"])
         self.rating = goodreads["My Rating"]
         if isinstance(goodreads["My Review"], str):

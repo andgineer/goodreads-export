@@ -32,6 +32,17 @@ def import_books(folder: Path, rows: str) -> None:
     assert result.exit_code == 0, result.output
 
 
+def test_blank_author_does_not_interrupt_import(tmp_path: Path) -> None:
+    rows = "Ok,Jane Doe,1,5,Good,read,,\nFirst,,2,5,Good,read,,\nLast,Ann Lee,3,5,Good,read,,\n"
+    import_books(tmp_path, rows)
+    loaded = Library(tmp_path)
+    assert {book_id: book.author.name for book_id, book in loaded.books.items()} == {
+        "1": "Jane Doe",
+        "2": "nan",
+        "3": "Ann Lee",
+    }
+
+
 def test_author_spacing_in_new_books_and_series(tmp_path: Path) -> None:
     rows = (
         '"First (Cycle, #1)",Some    Author,1,5,Good,read,,\nSecond,Some Author,2,4,Great,read,,\n'
