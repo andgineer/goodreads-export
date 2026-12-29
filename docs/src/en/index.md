@@ -143,21 +143,13 @@ The importer reduces repeated spaces inside new author names to one. If an exist
 author or alias matches exactly, or only one matches after collapsing spaces, new
 books link to that page. Spacing alone never renames existing notes.
 
-If you have books by the same author under different spellings, copy the
-Goodreads links from the other author notes into the one you want to keep.
+If you have books by the same author under different spellings, keep the note
+named after your preferred spelling. Copy the Goodreads links from the other
+author notes into it.
 If a note already lists several names, copy all of its links.
 Put your preferred name first. The next import updates book and series links
 and deletes the redundant author files. Copy any personal text you need before
 merging.
-
-You can keep the old note and put the new spelling first. For example, if
-`Old.md` lists `Preferred` and `Old`, and `Preferred.md` lists only `Preferred`,
-the importer keeps `Old.md` and its contents. Book and series filenames start
-with `Preferred`, but their author links still point to `Old.md`.
-If two notes list the same names or neither includes all the names, the
-importer stops so you can choose which note to keep. If two books would
-have the same filename, the importer appends the book ID to distinguish them.
-If two series notes would share a path, it stops and reports the conflict.
 
 To merge immediately without downloading an export, run `goodreads-export merge ./books`.
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from goodreads_export.data_file import DataFile, ParseError
-from goodreads_export.series_file import SeriesFile, SeriesList
+from goodreads_export.series_file import SeriesList
 from goodreads_export.templates import AuthorTemplate
 
 if TYPE_CHECKING:
@@ -62,32 +62,15 @@ class AuthorFile(DataFile):
                 f"Cannot extract author information from file content:\n{self._content}",
             )
 
-    def merge(self, *others: "AuthorFile") -> None:
-        """Keep this page intact and move the notes to its primary name."""
-        # When the user edits Old.md to put Preferred first, notes already linked
-        # to Old.md also need new filenames. The author link still targets Old.md.
-        pages = (self, *others) if self.file_link != self.name else others
-        moves: dict[SeriesFile | BookFile, Path] = {}
-        for page in pages:
-            series_links = {}
-            for series in page.series:
-                old_link = series.file_link
-                moves[series] = series.prepare_rename(self)
-                series_links[old_link] = series.file_link
-            for book in page.books:
-                moves[book] = book.prepare_rename(self)
-                book.update_series_links(series_links)
-
-        # Never overwrite another note, even when several pages are merging at once.
-        targets: set[Path] = set()
-        for note, source in moves.items():
-            note.reserve_destination(source, targets)
-        for note, source in moves.items():
-            note.save_renamed(source)
-        for other in others:
-            self.books.extend(other.books)
-            self.series.extend(other.series)
-            other.delete_file()
+    def merge(self, other: "AuthorFile") -> None:
+        """Merge `other` author with this one."""
+        for book in other.books:
+            book.rename_author(self.name)
+        for series in other.series:
+            series.rename_author(self.name)
+        self.books += other.books
+        self.series += other.series
+        other.delete_file()
 
     def delete_series(self) -> dict[str, Path]:
         """Delete series and their files.

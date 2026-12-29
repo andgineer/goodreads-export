@@ -96,35 +96,13 @@ class Library:
 
         self.books: dict[str, BookFile] = {}
         self.authors: dict[str, AuthorFile] = {}
-        # A name can point to only one page, but several files can have the same first link.
-        self._author_pages: dict[str, AuthorFile] = {}
+        self.primary_authors: dict[str, AuthorFile] = {}
         if folder is not None:
             self.authors = self.load_authors(folder / SUBFOLDERS["authors"])
             for books_subfolder in BOOKS_SUBFOLDERS:
                 self.load_series(folder / books_subfolder, self.authors)
             for books_subfolder in BOOKS_SUBFOLDERS:
-                self.books |= self.load_books(folder / books_subfolder)
-
-    def _author_merges(self) -> dict[AuthorFile, list[AuthorFile]]:
-        """Find unambiguous keepers before changing any files."""
-        owners: dict[str, AuthorFile] = {}
-        merges: dict[AuthorFile, list[AuthorFile]] = {}
-        # The user copies *all* links to the page to keep. Visit it before its subsets
-        # so even a previously merged page goes straight to its final destination.
-        pages = self._author_pages.values()
-        for page in sorted(pages, key=lambda p: len(set(p.names)), reverse=True):
-            names = set(page.names)
-            keeper = next((owners[name] for name in page.names if name in owners), None)
-            if keeper is None:
-                owners.update(dict.fromkeys(names, page))
-                continue
-            if not names < set(keeper.names):
-                raise ValueError(
-                    f"Conflicting author pages: {page.file_name} and {keeper.file_name}. "
-                    "List all names on just one page before merging.",
-                )
-            merges.setdefault(keeper, []).append(page)
-        return merges
+                self.books |= self.load_books(folder / books_subfolder, self.authors)
 
     def merge_author_names(self) -> None:
         """Replace all author names (translations, misspellings) with `primary` name.
@@ -133,16 +111,29 @@ class Library:
         from other author files.
         The name from the first link will serve as the `primary` name.
 
-        Book and series filenames use the primary name. Their links target the
-        page with all the names, even if that page still has its original filename.
+        Author names and links in book and series files will be updated to match
+        the `primary` name.
+        Author files with `non-primary` names will be deleted.
         """
-        for keeper, others in self._author_merges().items():
-            keeper.merge(*others)
-            self.authors.update(dict.fromkeys(keeper.names, keeper))
-            self.stat.authors_renamed += len(others)
-            for other in others:
-                self.log.debug(f"Merged author page {other.file_name} into {keeper.file_name}")
-                del self._author_pages[other.file_link]
+        merged: list[AuthorFile] = []
+        for primary_author in [
+            author for author in self.authors.values() if len(set(author.names) - {author.name}) > 0
+        ]:
+            if primary_author in merged:
+                continue
+            for author_name in primary_author.names:
+                if (
+                    author_name in self.authors
+                    and (author := self.authors[author_name]) != primary_author
+                    and author not in merged
+                ):
+                    self.log.debug(
+                        f"Author `{primary_author.name}` has synonym `{author.name}` to merge",
+                    )
+                    self.stat.authors_renamed += 1
+                    primary_author.merge(author)
+                    merged.append(author)
+                self.authors[author_name] = primary_author
 
     def _import_author_names(self) -> dict[str, str]:
         """Keep exact spellings and aliases, and reuse unambiguous older author pages."""
@@ -292,10 +283,6 @@ class Library:
             author_file.write()
         return author_file
 
-    def author_for_link(self, link: str) -> AuthorFile:
-        """A note links to a filename, which may differ from every listed name."""
-        return self._author_pages.get(link) or self.author_factory(link)
-
     def author_factory(self, name: str) -> AuthorFile:
         """Get author object by name.
 
@@ -362,10 +349,14 @@ class Library:
                         f"Series file {file_name} has author without author file",
                     )
                     continue
-                series.author.series.append(series)
+                authors[series.author.name].series.append(series)
                 self.stat.series_added += 1
 
-    def load_books(self, folder: Path) -> dict[str, BookFile]:
+    def load_books(
+        self,
+        folder: Path,
+        authors: dict[str, AuthorFile],
+    ) -> dict[str, BookFile]:
         """Load existed books.
 
         Look for goodreads book ID inside files.
@@ -388,7 +379,7 @@ class Library:
                         f"and {books[book.book_id].file_name}",
                     )
                 books[book.book_id] = book
-                book.author.books.append(book)
+                authors[book.author.name].books.append(book)
             except ParseError:
                 if not self.is_series_file_name(file_name):
                     self.stat.skipped_unknown_files += 1
@@ -400,7 +391,6 @@ class Library:
         Return loaded authors
         """
         authors: dict[str, AuthorFile] = {}
-        pages: dict[str, AuthorFile] = {}
         for file_name in folder.glob(self.author_file_mask()):
             author = AuthorFile(
                 library=self,
@@ -410,17 +400,12 @@ class Library:
                 content=file_name.read_text(encoding="utf8"),
             )
             if author.names:  # parse succeeded
-                link = author.file_link
-                if link in pages:
-                    raise ValueError(f"Multiple author pages have the same link: {link}")
-                pages[link] = author
-                authors[author.name] = author
+                authors[author.name] = author  # primary name is always point to primary file
                 for name in author.names:
                     if name not in authors:  # do not overwrite if pointed to primary file
                         authors[name] = author
             else:
                 self.stat.skipped_unknown_files += 1
-        self._author_pages = pages
         return authors
 
     def check_templates(self) -> None:

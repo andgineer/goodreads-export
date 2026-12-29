@@ -38,13 +38,8 @@ primary one.
 - Repeated spaces inside new author names collapse to one. Exact names and aliases take priority.
   If only one existing author matches after collapsing spaces, keep that page and its spelling.
   Spacing alone never renames or merges existing notes.
-- Keep the author page containing all the names, even if its first name also appears first on
-  another page. Each redundant page must list a strict subset of the names on the kept page.
-  If no single page identifies which one to keep, stop before deleting any author pages.
-- Keep that page's filename and contents. Book and series filenames use the primary name,
-  while their links must resolve to the actual files. Leave other text unchanged.
-- Check destination paths before moving a group's notes. Disambiguate same-title books by ID
-  and stop if another note still occupies the destination.
+- Books and series move to the primary name, and redundant author pages are deleted.
+- Merging rewrites only the author link and file name, keeping the user's other edits.
 - Goodreads keeps sending the old spelling, so every import translates it silently. Only merges of
   existing author pages are reported as renames.
 

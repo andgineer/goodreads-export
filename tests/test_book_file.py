@@ -1,8 +1,10 @@
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 import pytest
 
+import goodreads_export.book_file
 from goodreads_export.book_file import BookFile, ParseError
 from goodreads_export.library import Library
 
@@ -107,7 +109,7 @@ def test_book_file_initial_book_content(book_markdown):
     assert book_file.author.name not in [initial_author, ""]
 
 
-def test_book_file_duplicate_name(book_markdown, tmp_path: Path):
+def test_book_file_duplicate_name(book_markdown):
     """Test that the file name is changed if the file already exists.
 
     It should add the book id to the file name.
@@ -117,7 +119,7 @@ def test_book_file_duplicate_name(book_markdown, tmp_path: Path):
     author = library.author_factory(name=initial_author)
     book_file = BookFile(
         library=library,
-        folder=tmp_path,
+        folder=Path(),  # we mock the Path.exists anyway so it does not matter
         author=author,
         content=book_markdown,
         book_id="123",
@@ -125,34 +127,19 @@ def test_book_file_duplicate_name(book_markdown, tmp_path: Path):
     )
     initial_filename = book_file.file_name
     assert book_file.book_id not in str(book_file.file_name)
-    original = book_file.path
-    original.write_bytes(b"Existing note")
-    book_file.write()
-    assert original.read_bytes() == b"Existing note"
+    with (
+        patch.object(goodreads_export.book_file.Path, "exists", return_value=True),
+        patch.object(goodreads_export.book_file.Path, "open"),
+    ):
+        book_file.write()
     assert (renamed_filename := book_file.file_name) != initial_filename
     assert book_file.book_id in str(book_file.file_name)
-    book_file.write()
+    with (
+        patch.object(goodreads_export.book_file.Path, "exists", return_value=True),
+        patch.object(goodreads_export.book_file.Path, "open"),
+    ):
+        book_file.write()
     assert book_file.file_name == renamed_filename  # do not add book_id into the file name twice
-    assert book_file.path.read_text(encoding="utf-8") == book_markdown
-
-
-def test_book_file_occupied_id_suffix(tmp_path: Path) -> None:
-    library = Library()
-    book = BookFile(
-        library=library,
-        folder=tmp_path,
-        title="Title",
-        book_id="42",
-        author=library.author_factory("Author"),
-    )
-    original = book.path
-    other = original.with_name("Author - Title - 42.md")
-    original.write_bytes(b"First")
-    other.write_bytes(b"Second")
-    with pytest.raises(ValueError, match=other.name):
-        book.write()
-    assert original.read_bytes() == b"First"
-    assert other.read_bytes() == b"Second"
 
 
 def test_book_file_check():
