@@ -104,7 +104,8 @@ with the Goodreads series name and number removed.
 
 Both import methods read the book ID from the Goodreads link in each note.
 Keep these links intact so the importer can recognize books even after you
-rename their files.
+rename their files. If two notes share a book ID, even across `reviews` and
+`toread`, the import stops and lists both paths.
 
 The importer adds new books and recreates a book note when its review text
 differs from Goodreads. Changing only a rating or shelf won't refresh the note.

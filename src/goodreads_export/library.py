@@ -373,10 +373,9 @@ class Library:
                     content=file_name.read_text(encoding="utf8"),
                 )
                 assert book.book_id is not None, "Book ID is None for file {file_name}"
-                if book.book_id in books:
+                if existing := books.get(book.book_id) or self.books.get(book.book_id):
                     raise ValueError(
-                        f"Duplicate book ID {book.book_id} in {file_name} "
-                        f"and {books[book.book_id].file_name}",
+                        f"Duplicate book ID {book.book_id} in {file_name} and {existing.path}",
                     )
                 books[book.book_id] = book
                 authors[book.author.name].books.append(book)
