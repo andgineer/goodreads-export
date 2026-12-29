@@ -143,8 +143,10 @@ The importer reduces repeated spaces inside new author names to one. If an exist
 author or alias matches exactly, or only one matches after collapsing spaces, new
 books link to that page. Spacing alone never renames existing notes.
 
-If you have books by the same author under different spellings, copy the
-Goodreads links from the other author notes into the one you want to keep.
+If you have books by the same author under different spellings, keep the note
+named after your preferred spelling. Copy the Goodreads links from the other
+author notes into it.
+If a note already lists several names, copy all of its links.
 Put your preferred name first. The next import updates book and series links
 and deletes the redundant author files. Copy any personal text you need before
 merging.
