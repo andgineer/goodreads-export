@@ -20,8 +20,8 @@
 | src/goodreads\_export/stat.py               |       16 |        0 |    100% |           |
 | src/goodreads\_export/template\_metadata.py |       46 |        8 |     83% |     80-98 |
 | src/goodreads\_export/templates.py          |      107 |        8 |     93% |142-143, 165, 217, 237, 256, 262, 269 |
-| src/goodreads\_export/version.py            |        1 |        0 |    100% |           |
-| **TOTAL**                                   | **1762** |  **165** | **91%** |           |
+| src/goodreads\_export/version.py            |       37 |        0 |    100% |           |
+| **TOTAL**                                   | **1798** |  **165** | **91%** |           |
 
 
 ## Setup coverage badge
