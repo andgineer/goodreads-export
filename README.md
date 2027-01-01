@@ -8,20 +8,20 @@
 | src/goodreads\_export/authored\_file.py     |       15 |        0 |    100% |           |
 | src/goodreads\_export/automation.py         |      216 |       26 |     88% |41-47, 93, 137-138, 140-143, 148, 166-167, 175, 298-300, 304-308 |
 | src/goodreads\_export/book\_file.py         |       62 |        1 |     98% |       105 |
-| src/goodreads\_export/browser.py            |      255 |       49 |     81% |61, 107, 109-110, 127, 137, 145-158, 166-167, 180-183, 186-187, 201, 203, 210-211, 238, 256, 260, 269, 276-284, 290-293, 329-339, 353, 436, 439 |
+| src/goodreads\_export/browser.py            |      281 |       52 |     81% |67, 113, 115-116, 133, 143, 150, 154-167, 175-176, 189-192, 195-196, 210, 212, 219-220, 247, 265, 269, 278, 285-293, 299-302, 316-317, 341-351, 365, 482, 485 |
 | src/goodreads\_export/clean\_file\_name.py  |        5 |        0 |    100% |           |
 | src/goodreads\_export/data\_file.py         |       61 |        6 |     90% |42, 46, 77, 126-130 |
 | src/goodreads\_export/goodreads\_book.py    |       38 |        0 |    100% |           |
 | src/goodreads\_export/library.py            |      222 |        7 |     97% |344-346, 348-351, 384, 407 |
 | src/goodreads\_export/log.py                |       65 |        7 |     89% |99-102, 113, 125, 132 |
 | src/goodreads\_export/main.py               |      329 |       28 |     91% |153, 155, 192-193, 203, 254-255, 262, 409, 416, 435, 445, 470-475, 601-603, 740, 753-754, 757, 767-768, 807 |
-| src/goodreads\_export/scheduled\_import.py  |      219 |       11 |     95% |51, 55, 57, 59, 105, 128, 132, 216, 233, 246, 278 |
+| src/goodreads\_export/scheduled\_import.py  |      219 |       11 |     95% |51, 55, 57, 59, 105, 128, 132, 217, 234, 247, 279 |
 | src/goodreads\_export/series\_file.py       |       36 |        4 |     89% | 47, 74-80 |
 | src/goodreads\_export/stat.py               |       16 |        0 |    100% |           |
 | src/goodreads\_export/template\_metadata.py |       46 |        8 |     83% |     80-98 |
 | src/goodreads\_export/templates.py          |      107 |        8 |     93% |142-143, 165, 217, 237, 256, 262, 269 |
 | src/goodreads\_export/version.py            |        1 |        0 |    100% |           |
-| **TOTAL**                                   | **1736** |  **162** | **91%** |           |
+| **TOTAL**                                   | **1762** |  **165** | **91%** |           |
 
 
 ## Setup coverage badge
