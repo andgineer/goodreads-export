@@ -1,6 +1,5 @@
 #!make
-VERSION := $(shell cat src/goodreads_export/version.py | cut -d= -f2 | sed 's/\"//g; s/ //')
-export VERSION
+DRY_RUN_OPTION := $(if $(DRY_RUN),--dry-run)
 
 # If the first argument is "docs" treat additional "targets" as parameters
 ifeq (docs,$(firstword $(MAKECMDGOALS)))
@@ -14,19 +13,19 @@ endif
 
 .HELP: version ## Show the current version
 version:
-	echo ${VERSION}
+	@python -c "from goodreads_export.version import VERSION; print(VERSION)"
 
-.HELP: ver-bug ## Bump the version for a bug
+.HELP: ver-bug ## Tag the current commit as the next bug release, DRY_RUN=1 only previews
 ver-bug:
-	bash ./scripts/verup.sh bug
+	python scripts/release.py bug $(DRY_RUN_OPTION)
 
-.HELP: ver-feature ## Bump the version for a feature
+.HELP: ver-feature ## Tag the current commit as the next feature release, DRY_RUN=1 only previews
 ver-feature:
-	bash ./scripts/verup.sh feature
+	python scripts/release.py feature $(DRY_RUN_OPTION)
 
-.HELP: ver-release ## Bump the version for a release
+.HELP: ver-release ## Tag the current commit as the next major release, DRY_RUN=1 only previews
 ver-release:
-	bash ./scripts/verup.sh release
+	python scripts/release.py release $(DRY_RUN_OPTION)
 
 .HELP: reqs  ## Upgrade requirements including pre-commit
 reqs:
