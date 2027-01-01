@@ -11,13 +11,13 @@ new books and revised reviews every week.
 <table>
 <tr>
 <td align="center" valign="top"><sub><b>A review with shelf and rating tags</b></sub><br/>
-<img src="docs/src/en/images/goodreads.png" width="400" alt="Equal Rites with links to Discworld and Witches"/></td>
+<img src="https://raw.githubusercontent.com/andgineer/goodreads-export/main/docs/src/en/images/goodreads.png" width="400" alt="Equal Rites with links to Discworld and Witches"/></td>
 <td align="center" valign="top" rowspan="2"><sub><b>Books and series by the same author</b></sub><br/>
-<img src="docs/src/en/images/goodreads-author.png" width="460" alt="Backlinks to Terry Pratchett in Obsidian"/></td>
+<img src="https://raw.githubusercontent.com/andgineer/goodreads-export/main/docs/src/en/images/goodreads-author.png" width="460" alt="Backlinks to Terry Pratchett in Obsidian"/></td>
 </tr>
 <tr>
 <td align="center" valign="top"><sub><b>Other books in a series</b></sub><br/>
-<img src="docs/src/en/images/goodreads-series.png" width="400" alt="Hogfather and Mort linked to the Death series"/></td>
+<img src="https://raw.githubusercontent.com/andgineer/goodreads-export/main/docs/src/en/images/goodreads-series.png" width="400" alt="Hogfather and Mort linked to the Death series"/></td>
 </tr>
 </table>
 
