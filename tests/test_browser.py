@@ -289,6 +289,76 @@ def test_generation_timeout_leaves_existing_file_untouched(
     assert destination.read_text() == "Book Id,Title\n100,Previous Export\n"
 
 
+@pytest.fixture
+def opening(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    page = SimpleNamespace(url=browser.EXPORT_URL, goto=AsyncMock())
+
+    @asynccontextmanager
+    async def browser_context(*_: object, **__: object):
+        yield SimpleNamespace(pages=[page])
+
+    steps = SimpleNamespace(goto=page.goto, request=AsyncMock(), sleep=Mock())
+    monkeypatch.setattr(browser, "_browser", browser_context)
+    monkeypatch.setattr(browser, "_verify_export_page", AsyncMock())
+    monkeypatch.setattr(browser, "_request_export", steps.request)
+    monkeypatch.setattr(browser, "sleep", steps.sleep)
+    return steps
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        {"side_effect": browser.PlaywrightTimeoutError("no answer")},
+        {"side_effect": browser.Error("connection refused")},
+        {"return_value": SimpleNamespace(ok=False, status=503)},
+    ],
+)
+def test_unopened_export_page_is_retried_only_when_requested(
+    opening: SimpleNamespace, tmp_path: Path, failure: dict[str, object]
+) -> None:
+    opening.goto.configure_mock(**failure)
+
+    with pytest.raises(browser.ExportPageUnavailableError):
+        browser.download_export(tmp_path / "profile", tmp_path / "export.csv")
+    opening.sleep.assert_not_called()
+
+    with pytest.raises(browser.ExportPageUnavailableError):
+        browser.download_export(tmp_path / "profile", tmp_path / "export.csv", retry_opening=True)
+    assert [call.args[0] for call in opening.sleep.call_args_list] == [60, 300]
+    assert opening.goto.await_count == 4
+    opening.request.assert_not_awaited()
+
+
+def test_export_continues_after_page_opens_on_retry(
+    opening: SimpleNamespace, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    opening.goto.side_effect = [
+        browser.PlaywrightTimeoutError("no answer"),
+        SimpleNamespace(ok=True, status=200),
+    ]
+    browser.download_export(tmp_path / "profile", tmp_path / "export.csv", retry_opening=True)
+    opening.request.assert_awaited_once()
+    assert "Timed out opening the Goodreads export page. Retrying in 60" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        (TimeoutError(), "Timed out waiting for a fresh"),
+        (browser.LoginRequired("Sign in"), "Sign in"),
+    ],
+)
+def test_failure_after_page_opens_is_not_retried(
+    opening: SimpleNamespace, tmp_path: Path, failure: Exception, message: str
+) -> None:
+    opening.goto.return_value = SimpleNamespace(ok=True, status=200)
+    opening.request.side_effect = failure
+    with pytest.raises(browser.BrowserError, match=message):
+        browser.download_export(tmp_path / "profile", tmp_path / "export.csv", retry_opening=True)
+    opening.request.assert_awaited_once()
+    opening.sleep.assert_not_called()
+
+
 @pytest.mark.parametrize("system", ["Darwin", "Linux", "Windows"])
 def test_unavailable_notification_service_can_be_retried(
     monkeypatch: pytest.MonkeyPatch, system: str

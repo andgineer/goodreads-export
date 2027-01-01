@@ -32,6 +32,12 @@ accepted only when the page was seen generating it, it is newer than the previou
 is actually being served. If freshness cannot be established within a bounded time, the run fails:
 a reported failure is better than silently importing last week's data.
 
+Goodreads normally takes most of a minute to prepare the file, so a run waits up to 5 minutes for it
+and never requests it again. A scheduled run retries only when the export page itself does not open,
+after 1 minute and again after 5 more. Nothing has been requested at that point, so a retry cannot
+discard an export in progress. Manual commands report the problem immediately. The reported failure
+names the step that timed out.
+
 The export is downloaded to a temporary location, validated, applied through the same import as a
 manual CSV, and removed.
 

@@ -145,8 +145,9 @@ def test_native_trigger_catches_latest_due_once(job, monkeypatch):
     monkeypatch.setattr(scheduled, "time", lambda: local(14))
     downloads = []
 
-    def download(_, dest, *, visible_fallback):
+    def download(_, dest, *, visible_fallback, retry_opening):
         assert not visible_fallback
+        assert retry_opening
         downloads.append(dest)
         dest.write_text(EXPORT, encoding="utf-8")
 
@@ -155,6 +156,19 @@ def test_native_trigger_catches_latest_due_once(job, monkeypatch):
     assert runner.invoke(main, ["sync", "--scheduled"]).exit_code == 0
     assert len(downloads) == 1 and not downloads[0].exists()
     assert scheduled.read_state(directory).last_success == local(14)
+
+
+def test_manual_sync_reports_unopened_page_without_retrying(job, monkeypatch):
+    runner, folder, _ = job
+    assert runner.invoke(main, ["schedule", "set", str(folder)]).exit_code == 0
+
+    def unavailable(*_, retry_opening, **__):
+        assert not retry_opening
+        raise scheduled.browser.ExportPageUnavailableError("Page did not open.")
+
+    monkeypatch.setattr(scheduled.browser, "download_export", unavailable)
+    result = runner.invoke(main, ["sync"])
+    assert result.exit_code == 1 and "Page did not open." in result.output
 
 
 def test_bad_csv_failed_import_and_overlap(job, monkeypatch):

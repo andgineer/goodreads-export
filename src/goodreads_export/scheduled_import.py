@@ -205,6 +205,7 @@ def _import(
                 directory / "profile",
                 csv_path,
                 visible_fallback=mode != "sync",
+                retry_opening=mode == "sync" and due is not None,
             )
             state.login_alert_sent = None
             step = "CSV validation"

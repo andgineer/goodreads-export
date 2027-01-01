@@ -61,6 +61,10 @@ If your session expires, a desktop notification prompts you to run
 HTTP 403, use the same command. Both setup and `login` retry in a visible
 Chromium window if Goodreads blocks the background browser.
 
+Goodreads usually takes up to a minute to prepare an export, and the import waits
+up to 5 minutes for it. If the Goodreads page does not open during a scheduled
+import, the job tries again after 1 minute and once more after another 5.
+
 For monitoring, `status` returns exit code 1 if an import fails, if 25 minutes
 pass without a successful import after the scheduled time, or if the
 schedule is missing or unreadable. Use

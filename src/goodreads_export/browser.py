@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
+from time import sleep
 from urllib.parse import urlsplit
 
 from playwright.async_api import BrowserContext, Error, Locator, Page, async_playwright
@@ -24,6 +25,7 @@ REQUEST_TIMEOUT_MS = 30_000
 INSTALL_TIMEOUT_SECONDS = 300
 SYNC_BROWSER_TIMEOUT_SECONDS = 300
 LOGIN_TIMEOUT_SECONDS = 600
+OPEN_RETRY_DELAYS_SECONDS = (60, 300)
 POLL_SECONDS = 1
 FILE_POLL_SECONDS = 3
 LOGIN_COMMAND = "goodreads-export login"
@@ -52,6 +54,10 @@ class LoginRequired(BrowserError):  # noqa: N818
 
 class ExportForbiddenError(BrowserError):
     """Goodreads refused access to the export page."""
+
+
+class ExportPageUnavailableError(BrowserError):
+    """The export page did not open, so no export was requested."""
 
 
 def _goodreads_path(url: str) -> str | None:
@@ -138,7 +144,10 @@ async def _open_export_page(page: Page) -> None:
     if response and response.status == HTTPStatus.FORBIDDEN:
         raise ExportForbiddenError("Goodreads refused access to the export page (HTTP 403).")
     if response and not response.ok:
-        raise BrowserError(f"Goodreads export page returned HTTP {response.status}.")
+        message = f"Goodreads export page returned HTTP {response.status}."
+        if response.status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+            raise ExportPageUnavailableError(message)
+        raise BrowserError(message)
 
 
 async def _verify_export_page(page: Page) -> None:
@@ -302,7 +311,10 @@ async def _request_export(page: Page, destination: Path) -> None:
     link = page.get_by_role("link", name=_EXPORT_LABEL).first
     previous = await _export_link(link)
     requested_at = datetime.now(UTC)
-    await button.click()
+    try:
+        await button.click()
+    except PlaywrightTimeoutError as exc:
+        raise BrowserError("Timed out clicking Export Library on the Goodreads page.") from exc
     print("Requested Goodreads export. Waiting for the new download link.", flush=True)
     generated = False
     while True:
@@ -357,23 +369,57 @@ async def _save_export(page: Page, link: Locator, export: ExportLink, destinatio
 
 
 async def _download_export(profile: Path, destination: Path, *, headless: bool = True) -> None:
+    step = "starting Chromium"
     try:
         async with (
             _browser(profile, headless=headless) as context,
             asyncio.timeout(SYNC_BROWSER_TIMEOUT_SECONDS),
         ):
             page = context.pages[0] if context.pages else await context.new_page()
-            await _open_export_page(page)
+            try:
+                await _open_export_page(page)
+            except PlaywrightTimeoutError as exc:
+                raise ExportPageUnavailableError(
+                    "Timed out opening the Goodreads export page.",
+                ) from exc
+            except Error as exc:
+                raise ExportPageUnavailableError(
+                    "Could not connect to the Goodreads export page.",
+                ) from exc
+            step = "waiting for the Export Library button"
             await _verify_export_page(page)
+            step = "waiting for a fresh Goodreads export to download"
             await _request_export(page, destination)
     except TimeoutError as exc:
-        raise BrowserError("Timed out waiting for a fresh Goodreads export to download.") from exc
+        raise BrowserError(f"Timed out {step}.") from exc
 
 
-def download_export(profile: Path, destination: Path, *, visible_fallback: bool = False) -> None:
-    """Generate a new CSV and allow a visible retry during interactive commands."""
+def _download_headless(profile: Path, destination: Path, retry_delays: tuple[int, ...]) -> None:
+    for delay in retry_delays:
+        try:
+            asyncio.run(_download_export(profile, destination))
+        except ExportPageUnavailableError as exc:
+            print(f"{exc} Retrying in {delay} seconds.", flush=True)
+            sleep(delay)
+        else:
+            return
+    asyncio.run(_download_export(profile, destination))
+
+
+def download_export(
+    profile: Path,
+    destination: Path,
+    *,
+    visible_fallback: bool = False,
+    retry_opening: bool = False,
+) -> None:
+    """Generate a new CSV, optionally retrying visibly or when the export page does not open."""
     try:
-        asyncio.run(_download_export(profile, destination))
+        _download_headless(
+            profile,
+            destination,
+            OPEN_RETRY_DELAYS_SECONDS if retry_opening else (),
+        )
     except ExportForbiddenError as exc:
         if not visible_fallback:
             raise ExportForbiddenError(
