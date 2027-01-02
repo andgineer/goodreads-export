@@ -28,5 +28,6 @@ author_group = 1
 title_group = 2
 
 [[regex.book.review]]
-regex = 'ISBN.*(?:ISBN13[^)]*\))?\n(?:(?:\[\[.*?\]\][ ]*)+\n|\n)(.*?)\n\n\[(?:Search in )?Calibre\]'
+# Greedy up to the last Calibre link: the review itself can contain such links.
+regex = '(?m:^)ISBN[^\n]*\n(?:\[\[[^\n]*\]\][ ]*\n|\n)(.*)\n\n\[(?:Search in )?Calibre\]\(calibre://search/_\?q=[^\n]*\)'
 review_group = 1

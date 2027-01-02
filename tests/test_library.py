@@ -3,6 +3,7 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
+from goodreads_export.goodreads_book import GoodreadsBooks
 from goodreads_export.library import Library
 from goodreads_export.log import Log
 
@@ -44,3 +45,27 @@ def test_library_merge(test_case):
         test_case.copy_existed(folder)
         library = Library(folder, log)
         library.merge_author_names()
+
+
+def test_reimport_keeps_review_with_calibre_link(tmp_path: Path) -> None:
+    export = tmp_path / "export.csv"
+    export.write_text(
+        "Title,Author,Book Id,My Rating,My Review,Bookshelves,ISBN,ISBN13\n"
+        "Title,Some Author,1,5,"
+        "<p>Before the link.</p>"
+        "<p><a href='calibre://search/_?q=inside+review'>Search in Calibre</a></p>"
+        "<p>After the link.</p>,read,,\n",
+        encoding="utf-8",
+    )
+    stats = []
+    for _ in range(3):
+        library = Library(tmp_path / "books")
+        library.dump(GoodreadsBooks(str(export)))
+        stats.append((library.stat.books_added, library.stat.books_changed))
+
+    assert stats == [(1, 0), (0, 0), (0, 0)]
+    assert Library(tmp_path / "books").books["1"].review == (
+        "Before the link.\n\n"
+        "[Search in Calibre](calibre://search/_?q=inside+review)\n\n"
+        "After the link."
+    )

@@ -234,3 +234,37 @@ def test_review_regex_multiline_extraction():
     assert book_file.review.strip() == "First line of review\nSecond line of review", (
         f"Unexpected review: {book_file.review!r}"
     )
+
+
+CALIBRE_LINK = "[Search in Calibre](calibre://search/_?q=inside+review)"
+
+
+@pytest.mark.parametrize("series_titles", [[], ["Discworld", "Death"]])
+@pytest.mark.parametrize(
+    "review",
+    [
+        "",
+        f"Before the link.\n\n{CALIBRE_LINK}\n\nAfter the link.",
+        f"{CALIBRE_LINK}\n\nAfter the link.",
+        f"Before the link.\n\n{CALIBRE_LINK}",
+        "Before.\n\n[Calibre](https://calibre-ebook.com/)\n\nAfter.",
+        "Before.\n\nISBN 123\n\nAfter.",
+        "[[Some note]]\n\n> Quote\n\n* One\n* Two",
+    ],
+)
+def test_review_round_trip(review: str, series_titles: list[str]) -> None:
+    library = Library()
+    author = library.author_factory("A")
+    content = BookFile(
+        library=library,
+        title="Title",
+        book_id="123",
+        author=author,
+        review=review,
+        series_titles=series_titles,
+    ).content
+
+    reloaded = BookFile(library=library, author=author, content=content)
+
+    assert reloaded.review == review
+    assert reloaded.series_titles == series_titles

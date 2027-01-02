@@ -9,6 +9,8 @@ database, a template set has to work in both directions.
   must agree. A consistency check renders sample notes and parses them again.
 - **Several patterns may exist for one kind of note.** They let the importer read notes written by
   earlier versions of a template, so changing a template does not require converting the library.
+- **A review is read back whole**, even if it contains text that looks like the rest of the note, such
+  as a Calibre link. Otherwise every import would see a changed review and recreate the note.
 - **The Goodreads link with the book ID is mandatory** in book notes. Without it the importer cannot
   recognize the book.
 - Built-in sets ship with the package. A custom set is a folder with the same files.

@@ -180,6 +180,7 @@ Relative paths for these commands start in the books folder.
 Running `goodreads-export configure` without a path writes to the application's
 config directory. Pass the printed path with `--config` to use those templates.
 
+Upgrading the program does not change templates you have already created.
 Run `configure` again with the same path to update unmodified templates.
 For files it detects as modified, it saves new versions alongside them with
 a `.latest` suffix. Review those changes before applying them. To switch sets,
