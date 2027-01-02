@@ -17,6 +17,9 @@ it to the configured books folder. See [issue #25](https://github.com/andgineer/
 
 ## Sign-in
 
+- Users can prepare Chromium separately without signing in or scheduling anything. The offline
+  machine-readable report checks for the matching browser executable. A caller can forbid downloads
+  even if the browser disappears between the check and an import.
 - The job has its own browser profile, stored in the user's application data and never inside the
   books folder, which may be synced or shared.
 - The user signs in on the Goodreads site in a visible browser window. The program never asks for or

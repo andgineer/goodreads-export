@@ -382,6 +382,7 @@ def status_document() -> tuple[int, dict[str, Any]]:
 
     document: dict[str, Any] = {
         "version": VERSION,
+        "browser_ready": browser.chromium_ready(),
         "state": status,
         "message": message,
         "last_success": None,

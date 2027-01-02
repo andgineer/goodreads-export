@@ -37,7 +37,7 @@ apart from the request to generate an export.
 | Scheduled import | Download a fresh export weekly and report health | [scheduled-goodreads-import.md](scheduled-goodreads-import.md) |
 
 The [Obsidian plugin](obsidian-plugin.md) lives in its own repository. It is a caller of the command
-line: it installs the program and drives the schedule, and contains no import logic.
+line: it discovers the program and drives the schedule, and contains no import logic.
 
 The library does not know where the export came from, and the scheduler does not know how notes are
 written. The command line connects them.

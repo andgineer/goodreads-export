@@ -10,8 +10,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from click.testing import CliRunner
 
 from goodreads_export import browser
+from goodreads_export.main import main
 
 
 @pytest.fixture
@@ -375,3 +377,38 @@ def test_unavailable_notification_service_can_be_retried(
     command = run.call_args.args[0]
     text = " ".join(command)
     assert "Sign in from the Obsidian plugin, or run goodreads-export login." in text
+
+
+def test_prepare_only_downloads_missing_browser(
+    chromium: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install = Mock(side_effect=lambda: Path(chromium.executable_path).touch())
+    monkeypatch.setattr(browser, "_install_chromium", install)
+    assert not browser.chromium_ready()
+    for _ in range(2):
+        result = CliRunner().invoke(main, ["prepare"])
+        assert result.exit_code == 0
+        assert browser.chromium_ready()
+    install.assert_called_once_with()
+    chromium.launch_persistent_context.assert_not_awaited()
+
+
+def test_plugin_never_downloads_chromium(
+    chromium: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("GOODREADS_EXPORT_NO_DOWNLOAD", "1")
+    install = Mock()
+    monkeypatch.setattr(browser.subprocess, "run", install)
+    with pytest.raises(browser.BrowserError, match="goodreads-export prepare"):
+        browser.ensure_authenticated(tmp_path / "profile", interactive=True)
+    install.assert_not_called()
+    chromium.launch_persistent_context.assert_not_awaited()
+
+
+def test_prepare_checks_download(
+    chromium: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(browser, "_install_chromium", Mock())
+    result = CliRunner().invoke(main, ["prepare"])
+    assert result.exit_code == 1
+    assert "still missing" in result.stderr

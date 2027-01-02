@@ -6,8 +6,8 @@ Goodreads link, shelf and rating tags, and links to its author and series.
 
 ## Quick start
 
-**Using Obsidian and not the terminal?** [Install the Obsidian plugin](obsidian-plugin.md).
-It installs the program and sets up the weekly import for you.
+**Using Obsidian?** [Install the plugin](obsidian-plugin.md) and follow the instructions
+in **Settings → Goodreads Export**.
 
 [Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run
 
@@ -53,6 +53,7 @@ goodreads-export schedule get
 
 | Command | What it does |
 | --- | --- |
+| `goodreads-export prepare` | Download Chromium if needed without signing in or scheduling an import. |
 | `goodreads-export schedule get` | Show the folder, day, local time and any explicit template selection. |
 | `goodreads-export status` | Check the last successful import and any problem, even offline. |
 | `goodreads-export sync` | Import now using the saved settings. |
@@ -78,6 +79,7 @@ JSON object and returns the same exit codes. Unknown values are `null`.
 
 | Field | Value |
 | --- | --- |
+| `browser_ready` | Whether the Chromium executable required by this installation is present. |
 | `version` | Version of the program that answered. |
 | `state` | `up_to_date`, `pending`, `overdue`, `sign_in_required`, `failed`, `not_configured` or `unreadable`. |
 | `message` | The same explanation as in the text output. |

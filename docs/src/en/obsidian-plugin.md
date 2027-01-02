@@ -1,17 +1,15 @@
 # Obsidian plugin
 
-Your Goodreads library in Obsidian, updated every week. No terminal.
+Your Goodreads library, searchable and interconnected in Obsidian.
 
 ## Install
 
-1. [Open BRAT in Obsidian](obsidian://show-plugin?id=obsidian42-brat), install and enable it. BRAT
-   installs plugins from GitHub.
-2. [Add Goodreads Export](obsidian://brat?plugin=andgineer/goodreads-export-obsidian): choose
+1. [Open BRAT in Obsidian](obsidian://show-plugin?id=obsidian42-brat), install and enable it.
+2. [Add Goodreads Export](obsidian://brat?plugin=andgineer/goodreads-export-obsidian), choose
    **Latest version** and press **Add plugin**.
-3. Open **Settings → Goodreads Export**, press **Set up** and sign in to Goodreads.
-
-Your first import starts right away and takes a few minutes. After that, new books and reviews arrive
-every week, even when Obsidian is closed.
+3. Follow the instructions shown on first use or in **Settings → Goodreads Export**.
+   If needed, copy the commands into a terminal to install the importer and Chromium.
+   Return to the plugin, choose a folder and press **Set up** to sign in to Goodreads.
 
 ??? note "The links don't open Obsidian?"
     In Obsidian, open **Settings → Community plugins → Browse**, install and enable **BRAT**. In its

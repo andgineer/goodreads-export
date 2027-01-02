@@ -11,7 +11,7 @@ from time import time
 import rich_click as click
 from platformdirs import user_config_dir
 
-from goodreads_export import scheduled_import
+from goodreads_export import browser, scheduled_import
 from goodreads_export.goodreads_book import GoodreadsBooks
 from goodreads_export.library import Library
 from goodreads_export.log import Log
@@ -779,6 +779,16 @@ def sync(scheduled: bool, prune: bool) -> None:
         scheduled_import.sync(partial(_apply_scheduled_import, prune=prune), scheduled=scheduled)
     except (OSError, RuntimeError) as exc:
         raise click.ClickException(str(exc)) from exc
+
+
+@main.command()
+def prepare() -> None:
+    """Download Chromium if needed, without signing in or setting up a weekly import."""
+    try:
+        browser.prepare()
+    except (OSError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo("Chromium is ready. Return to Goodreads Export in Obsidian or set a schedule.")
 
 
 @main.command()

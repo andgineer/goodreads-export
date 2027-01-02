@@ -1,17 +1,15 @@
 # Плагин для Obsidian
 
-Ваша библиотека Goodreads в Obsidian, с обновлением каждую неделю. Без терминала.
+Ищите рецензии в Obsidian и переходите от книг к авторам и сериям.
 
 ## Установка {#install}
 
 1. [Откройте BRAT в Obsidian](obsidian://show-plugin?id=obsidian42-brat), установите и включите его.
-   BRAT устанавливает плагины с GitHub.
-2. [Добавьте Goodreads Export](obsidian://brat?plugin=andgineer/goodreads-export-obsidian): выберите
+2. [Добавьте Goodreads Export](obsidian://brat?plugin=andgineer/goodreads-export-obsidian), выберите
    **Latest version** и нажмите **Add plugin**.
-3. Откройте **Настройки → Goodreads Export**, нажмите **Set up** и войдите в Goodreads.
-
-Первый импорт начнётся сразу и займёт несколько минут. Дальше новые книги и рецензии будут появляться
-каждую неделю, даже если Obsidian закрыт.
+3. Следуйте инструкциям при первом запуске или в разделе **Настройки → Goodreads Export**.
+   Если нужно, скопируйте команды в терминал для установки программы и Chromium.
+   Вернитесь в плагин, выберите папку и нажмите **Set up**, чтобы войти в Goodreads.
 
 ??? note "Ссылки не открывают Obsidian?"
     В Obsidian откройте **Настройки → Сторонние плагины → Обзор**, установите и включите **BRAT**.

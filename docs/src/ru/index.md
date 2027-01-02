@@ -7,9 +7,8 @@
 
 ## Быстрый старт {#quick-start}
 
-**Пользуетесь Obsidian и не хотите работать в терминале?**
-[Установите плагин для Obsidian](obsidian-plugin.md): он сам установит программу
-и настроит еженедельный импорт.
+**Пользуетесь Obsidian?** [Установите плагин](obsidian-plugin.md) и следуйте инструкциям
+в разделе **Настройки → Goodreads Export**.
 
 [Установите uv](https://docs.astral.sh/uv/getting-started/installation/) и выполните команду
 
@@ -59,6 +58,7 @@ goodreads-export schedule get
 
 | Команда | Действие |
 | --- | --- |
+| `goodreads-export prepare` | Скачать Chromium, если его нет, без входа в аккаунт и настройки расписания. |
 | `goodreads-export schedule get` | Показать папку, день, местное время и явно выбранные шаблоны. |
 | `goodreads-export status` | Узнать время последнего успешного импорта и причину сбоя даже без интернета. |
 | `goodreads-export sync` | Запустить импорт с сохранёнными настройками. |
@@ -86,6 +86,7 @@ Goodreads обычно готовит экспорт до минуты, прог
 
 | Поле | Значение |
 | --- | --- |
+| `browser_ready` | Доступен ли исполняемый файл Chromium для этой версии программы. |
 | `version` | Версия программы, которая ответила на запрос. |
 | `state` | `up_to_date`, `pending`, `overdue`, `sign_in_required`, `failed`, `not_configured` или `unreadable`. |
 | `message` | То же пояснение, что и в текстовом выводе. |

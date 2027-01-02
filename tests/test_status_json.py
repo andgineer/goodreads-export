@@ -17,6 +17,7 @@ from goodreads_export.version import VERSION
 
 FIELDS = {
     "version",
+    "browser_ready",
     "state",
     "message",
     "last_success",
@@ -67,6 +68,7 @@ def run_json() -> tuple[int, dict]:
     document = json.loads(result.stdout)
     assert set(document) == FIELDS
     assert document["version"] == VERSION
+    assert isinstance(document["browser_ready"], bool)
     return result.exit_code, document
 
 
@@ -165,7 +167,10 @@ def test_not_configured(data: Path, directory_exists: bool) -> None:
     exit_code, document = run_json()
     assert exit_code == 1
     assert document["state"] == "not_configured"
-    assert all(document[field] is None for field in FIELDS - {"version", "state", "message"})
+    assert all(
+        document[field] is None
+        for field in FIELDS - {"version", "state", "message", "browser_ready"}
+    )
     assert data.exists() == directory_exists
 
     plain = CliRunner().invoke(main, ["status"])

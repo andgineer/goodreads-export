@@ -2,14 +2,10 @@
 [![Coverage](https://raw.githubusercontent.com/andgineer/goodreads-export/python-coverage-comment-action-data/badge.svg)](https://htmlpreview.github.io/?https://github.com/andgineer/goodreads-export/blob/python-coverage-comment-action-data/htmlcov/index.html)
 # goodreads-export
 
-**Write your reviews on Goodreads. Find them in Obsidian.**
+**Your Goodreads library, searchable and interconnected in Obsidian.**
 
-Choose a folder in your [Obsidian](https://obsidian.md/) vault or anywhere you
-keep Markdown notes. goodreads-export imports your library now, then brings in
-new books and revised reviews every week.
-
-**Use Obsidian? [Install the plugin](https://andgineer.github.io/goodreads-export/obsidian-plugin/)**
-in three steps, no terminal needed. ([Plugin on GitHub](https://github.com/andgineer/goodreads-export-obsidian))
+[Install the Obsidian plugin](https://andgineer.github.io/goodreads-export/obsidian-plugin/).
+Setup instructions appear in **Settings → Goodreads Export**.
 
 <table>
 <tr>
@@ -24,8 +20,7 @@ in three steps, no terminal needed. ([Plugin on GitHub](https://github.com/andgi
 </tr>
 </table>
 
-* **Automate the weekly import.** Sign in when prompted. Your computer
-  handles the next export, even with Obsidian closed.
+* **Automate the weekly import.** Sign in to Goodreads when prompted.
 * **Rediscover your books.** Follow a link from *Equal Rites* to Terry
   Pratchett and see which of his books are on your shelves. Find all your
   five-star reads with `#book/rating5`.

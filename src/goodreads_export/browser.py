@@ -72,8 +72,31 @@ def _auth_page(url: str) -> bool:
     return path in _AUTH_PATHS or bool(path and path.startswith("/ap/"))
 
 
+async def _chromium_path() -> Path:
+    async with async_playwright() as playwright:
+        return Path(playwright.chromium.executable_path)
+
+
+def chromium_ready() -> bool:
+    """Check this Playwright version's local browser without launching or downloading it."""
+    try:
+        return asyncio.run(_chromium_path()).is_file()
+    except (Error, OSError, RuntimeError):
+        return False
+
+
+def prepare() -> None:
+    """Install Chromium once, without opening a profile or contacting Goodreads."""
+    if not chromium_ready():
+        _install_chromium()
+        if not chromium_ready():
+            raise BrowserError("Chromium is still missing. Check your Playwright installation.")
+
+
 def _install_chromium() -> None:
     """Use the CLI's Playwright version and install only the full Chromium browser."""
+    if os.environ.get("GOODREADS_EXPORT_NO_DOWNLOAD") == "1":
+        raise BrowserError("Chromium is missing. Run goodreads-export prepare in a terminal.")
     print("Downloading Chromium for Goodreads imports...", file=sys.stderr, flush=True)
     try:
         subprocess.run(
