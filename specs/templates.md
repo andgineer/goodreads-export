@@ -11,6 +11,8 @@ database, a template set has to work in both directions.
   earlier versions of a template, so changing a template does not require converting the library.
 - **A review is read back whole**, even if it contains text that looks like the rest of the note, such
   as a Calibre link. Otherwise every import would see a changed review and recreate the note.
+- **Any book title gives a working link that shows the title unchanged.** Markdown characters in the
+  title are escaped in the note and decoded when it is read back.
 - **The Goodreads link with the book ID is mandatory** in book notes. Without it the importer cannot
   recognize the book.
 - Built-in sets ship with the package. A custom set is a folder with the same files.

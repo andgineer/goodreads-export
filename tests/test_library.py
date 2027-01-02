@@ -69,3 +69,18 @@ def test_reimport_keeps_review_with_calibre_link(tmp_path: Path) -> None:
         "[Search in Calibre](calibre://search/_?q=inside+review)\n\n"
         "After the link."
     )
+
+
+def test_reimport_keeps_title_with_bracket(tmp_path: Path) -> None:
+    export = tmp_path / "export.csv"
+    export.write_text(
+        "Book Id,Title,Author,My Rating,My Review,Bookshelves,ISBN,ISBN13\n"
+        "42,Unusual ] Title,Jane Doe,5,Plain review,read,,\n",
+        encoding="utf-8",
+    )
+    Library(tmp_path / "books").dump(GoodreadsBooks(str(export)))
+    library = Library(tmp_path / "books")
+    library.dump(GoodreadsBooks(str(export)))
+
+    assert (library.stat.books_added, library.stat.books_changed) == (0, 0)
+    assert library.books["42"].title == "Unusual ] Title"

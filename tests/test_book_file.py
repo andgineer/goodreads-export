@@ -1,8 +1,10 @@
+from html import escape
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlencode
 
 import pytest
+from markdown_it import MarkdownIt
 
 import goodreads_export.book_file
 from goodreads_export.book_file import BookFile, ParseError
@@ -268,3 +270,39 @@ def test_review_round_trip(review: str, series_titles: list[str]) -> None:
 
     assert reloaded.review == review
     assert reloaded.series_titles == series_titles
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Plain Title",
+        "Unusual ] Title",
+        "Unusual [ Title",
+        "[Balanced] Title",
+        "[Nested](https://example.com) Title",
+        "Backslash \\ Title",
+        "Escaped \\] Title",
+        "Trailing backslash \\",
+        "Unclosed ` Title",
+        "M*A*S*H",
+        "_Title_",
+        "<b>Title</b>",
+    ],
+)
+def test_title_link_round_trip(title: str) -> None:
+    library = Library()
+    author = library.author_factory("Jane Doe")
+    content = BookFile(library=library, title=title, book_id="42", author=author).content
+
+    rendered = MarkdownIt("commonmark").render(content)
+    link = f'<a href="https://www.goodreads.com/book/show/42">{escape(title)}</a>'
+    assert link in rendered
+    assert '<a href="calibre://search/' in rendered
+
+    assert BookFile(library=library, author=author, content=content).title == title
+
+
+def test_unescaped_title_is_still_read() -> None:
+    library = Library()
+    content = "[[Jane Doe]]: [Unusual ] Title](https://www.goodreads.com/book/show/42)\n"
+    assert BookFile(library=library, content=content).title == "Unusual ] Title"

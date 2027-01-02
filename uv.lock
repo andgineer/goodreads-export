@@ -477,6 +477,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "coveralls" },
+    { name = "markdown-it-py" },
     { name = "mkdocs" },
     { name = "mkdocs-awesome-pages-plugin" },
     { name = "mkdocs-material" },
@@ -506,6 +507,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "coveralls" },
+    { name = "markdown-it-py" },
     { name = "mkdocs" },
     { name = "mkdocs-awesome-pages-plugin" },
     { name = "mkdocs-material" },

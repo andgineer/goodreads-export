@@ -184,6 +184,7 @@ goodreads-export check /path/to/books
 
 Файлы `book.jinja`, `author.jinja` и `series.jinja` задают имена и содержимое
 файлов. Правила чтения заметок хранятся в `regex.toml`.
+В `book.jinja` используйте внутри ссылки `escape_link_text(book.title)`, чтобы скобки в названии её не ломали.
 
 Команды `import`, `schedule set`, `check` и `merge` по умолчанию ищут шаблоны
 в подпапке `templates/` папки с книгами. Если её нет, программа использует

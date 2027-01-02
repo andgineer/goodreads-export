@@ -170,6 +170,7 @@ goodreads-export check /path/to/books
 ```
 
 `book.jinja`, `author.jinja` and `series.jinja` define filenames and note content.
+In `book.jinja`, use `escape_link_text(book.title)` inside a link so that brackets in a title do not break it.
 `regex.toml` defines how the importer reads them back.
 
 By default, `import`, `schedule set`, `check` and `merge` look in the books folder's

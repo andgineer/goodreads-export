@@ -16,6 +16,16 @@ def strip_series(title: str) -> str:
     return re.sub(r"\s*\([^()]+,\s*#\d+(?:\.\d+)?\)\s*$", "", title) or title
 
 
+def escape_link_text(text: str) -> str:
+    """Escape characters that break a Markdown link or change its visible text."""
+    return re.sub(r"([\\`*_\[\]<])", r"\\\1", text)
+
+
+def unescape_link_text(text: str) -> str:
+    """Reverse `escape_link_text`."""
+    return re.sub(r"\\([\\`*_\[\]<])", r"\1", text)
+
+
 class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
     """Book's object."""
 
@@ -66,6 +76,7 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
             "book": self,
             "author": self.author,
             "urlencode": urllib.parse.urlencode,
+            "escape_link_text": escape_link_text,
         }
 
     def parse(self) -> None:
@@ -81,7 +92,7 @@ class BookFile(AuthoredFile):  # pylint: disable=too-many-instance-attributes
                 "`choose_regex` got `None` for search with same params"
             )
             self.book_id = link_match[book_regex.book_id_group]
-            self.title = link_match[book_regex.title_group]
+            self.title = unescape_link_text(link_match[book_regex.title_group])
             self.author = self.library.author_factory(
                 link_match[book_regex.author_group],
             )

@@ -52,6 +52,7 @@ dev = [
     "pre-commit",
     "pyrefly>=0.50.0",
     # test
+    "markdown-it-py",
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
