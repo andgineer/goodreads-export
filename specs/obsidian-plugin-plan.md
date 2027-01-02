@@ -1,0 +1,37 @@
+# Obsidian plugin that installs and drives goodreads-export (#35)
+
+Once built, lasting decisions go to `specs/obsidian-plugin.md` and this plan is deleted.
+
+## Decision to confirm: where the plugin is published
+- Obsidian's directory forbids plugins that "install or update themselves or their dependencies". Automatic install therefore rules out a directory listing.
+- **Automatic install, published on our GitHub (recommended, as you asked):** the user adds it through BRAT (a plugin for installing unlisted plugins) or by copying files. No terminal, but it can't be found in Obsidian's search.
+- **Directory listing, manual install:** it can be found in search, but the user must paste install commands into a terminal.
+- Recommended because removing the terminal is the point. Keep the installer separate so a listed edition can omit it later.
+
+## What the user gets
+- Obsidian runs no plugin code until a plugin is enabled, so installation starts on first enable, with progress and a Retry button.
+- Then they choose a books folder, day and time, and press "Set up". Sign-in opens in a browser window if needed.
+- Commands: Import now, Sign in, Show status. A status bar item shows up to date, pending, or needs attention.
+- Desktop only. Phones read the synced notes. No delete or prune button in the first version.
+
+## Steps
+1. **Fix #39 first** in `templates/default/regex.toml`: start at the first ISBN line and end at the last generated Calibre link. Test paragraphs, quotes, lists, embedded links and repeat imports. Mention in the docs that customized templates need the same change.
+2. **Add `status --json`** to the CLI: state, message, last success, next due, folder, schedule, version. Keep the existing text and exit codes. Distinguish "sign-in required" and "not configured". Release it.
+3. **Prove the risky part:** from a bare plugin, install and run `status` on macOS, Windows and Linux. Stop and revisit if security tools or sandboxed Obsidian (Flatpak, Snap) block it.
+4. **Create a separate repository**, `goodreads-export-obsidian` (TypeScript). Here, `v*` tags publish to PyPI; plugin releases need their own versions.
+5. **Installer:** reuse a compatible existing program, otherwise download a pinned `uv`, verify its SHA-256, and install a pinned goodreads-export. `uv` supplies Python.
+   - Keep everything in the per-user app data folder, never in the vault, which may be synced. No admin rights or PATH changes.
+   - Install to a temporary folder and switch only on success. A plugin update may upgrade its own copy, never the user's.
+6. **Runner:** call the program by absolute path with an argument list, no shell. One operation at a time; show the program's own error text.
+7. **Interface:** wire settings to `schedule set` (which also gets Chromium and runs the first import), buttons to `sync` and `login`, and status to `status --json` on startup and after each run.
+   - There is one schedule per computer user: if another folder is already scheduled, ask before replacing it.
+8. **Removal:** disabling the plugin leaves the weekly job running, and the settings say so. A "Remove schedule and program" button deletes the job and the plugin's own copy, never books.
+9. **Docs:** English and Russian install pages here. The plugin README discloses downloads, network use, the Goodreads account and files outside the vault.
+
+## Checks
+- CLI: `pytest` and `pre-commit run --all-files`.
+- Plugin: unit tests for checksum failure, offline, interrupted install, existing program and paths with spaces; CI installs on all three systems.
+- By hand: clean machine to first import, expired sign-in, weekly run with Obsidian closed, removal.
+
+## Not included
+Phone import, the title link bug (#38), and a directory listing.
