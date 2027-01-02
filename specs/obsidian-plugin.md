@@ -47,6 +47,8 @@ There is one job per computer user, whichever vault is open.
   the user is asked before the job is switched to another one.
 - If the job changes while the user is confirming, nothing is done.
 - All open vaults share one lock, so only one of them changes anything at a time.
+- Closing or reloading Obsidian must not make a running import fail or block later operations. Windows
+  stops an import started from Obsidian together with it; the weekly job is not affected.
 
 ## Ownership and removal
 
@@ -64,6 +66,7 @@ There is one job per computer user, whichever vault is open.
 
 - The status bar tells up to date, pending, not set up or needs attention. Errors are shown in the words of the
   program.
+- A weekly job whose program is missing or damaged needs attention, even if its last import succeeded.
 - Signing in is offered for a failed import as well as for an expired session, because Goodreads may
   refuse a session without saying that it has expired.
 - There is no command to delete or prune books.

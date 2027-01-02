@@ -60,6 +60,8 @@
 - Obsidian из Flatpak или из изолированного пакета Snap не имеет доступа к системному планировщику.
   Установите пакет с сайта [obsidian.md](https://obsidian.md/download).
 - В Linux для еженедельного импорта нужен systemd.
+- В Windows импорт, запущенный из Obsidian, прервётся, если закрыть Obsidian. На еженедельные запуски
+  это не влияет.
 
 Всё, что скачивает плагин, и папки, которые он использует, перечислены
 в его [README](https://github.com/andgineer/goodreads-export-obsidian#readme).

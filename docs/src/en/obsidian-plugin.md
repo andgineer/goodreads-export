@@ -58,6 +58,7 @@ your own import, run `goodreads-export schedule delete`.
 - Obsidian installed from Flatpak, or from a confined Snap, can't reach the system scheduler.
   Use a package from [obsidian.md](https://obsidian.md/download).
 - On Linux, the weekly import requires systemd.
+- On Windows, closing Obsidian stops an import started from it. Weekly runs are not affected.
 
 The plugin's [README](https://github.com/andgineer/goodreads-export-obsidian#readme) lists everything
 it downloads and the folders it uses.
