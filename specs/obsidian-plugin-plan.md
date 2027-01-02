@@ -38,6 +38,20 @@ Once built, lasting decisions go to `specs/obsidian-plugin.md` and this plan is 
    - If the job runs the plugin's own copy, never delete that copy while keeping the job.
 9. **Docs:** English and Russian install pages here. The plugin README discloses downloads, network use, the Goodreads account and files outside the vault.
 
+## When things go wrong
+- **Obsidian closed or reloaded during an operation:** on macOS and Linux a running import, sign-in or setup finishes by itself. On Windows it stops and can be started again. After a reload the plugin is usable at once, not locked by its own earlier page.
+- **The job's program is missing or damaged:** needs attention, never "up to date", even if a manual import through another copy works. Offer to switch the job, with confirmation.
+- **The books folder is gone:** a folder the user enters is created. A kept folder is not, because its disk may be unmounted.
+- **Install interrupted or offline:** the previous copy keeps working, and Retry starts cleanly.
+- **Setup interrupted before the job is recorded as the plugin's:** the job counts as the user's.
+- **Two windows or vaults:** one operation at a time; the other says so and recovers by itself.
+- **Commands shown to the user** work when pasted into that system's default terminal, including paths with spaces.
+
+## When review is finished
+- CI must pass on all three systems, with the real pinned install, before each review.
+- Repeat the review only after fixing a problem that loses data, breaks an import, installation or setup, or leaves the user stuck.
+- Fix smaller problems, such as wording, without another round.
+
 ## Checks
 - CLI: `pytest` and `pre-commit run --all-files`.
 - Plugin: unit tests for checksum failure, offline, interrupted install, existing program, adopting an existing job without asking for its folder, a job folder outside the vault, editing a job with custom templates, removal with a user-created job and paths with spaces; CI installs on all three systems.
