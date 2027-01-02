@@ -1,6 +1,7 @@
 """Test that `--prune` deletes only unread books and duplicated editions."""
 
 import csv
+from time import time
 
 import pytest
 from click.testing import CliRunner
@@ -130,7 +131,7 @@ def test_sync_prunes_only_on_request(tmp_path, monkeypatch):
     directory = tmp_path / "data"
     monkeypatch.setenv("GOODREADS_EXPORT_DATA_DIR", str(directory))
     directory.mkdir()
-    settings = scheduled.Schedule(str(folder), "Fri", "03:00", 0)
+    settings = scheduled.Schedule(str(folder), "Fri", "03:00", time())
     scheduled._save_state(directory, scheduled.State(settings))
     rows = [KEPT, row(2, "Removed", shelf="to-read")]
     monkeypatch.setattr(
