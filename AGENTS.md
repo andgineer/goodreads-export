@@ -12,6 +12,7 @@ Read the relevant spec before changing behavior, and update it when a decision c
 - [specs/library.md](specs/library.md): matching, updating, author merging and deletion rules
 - [specs/templates.md](specs/templates.md): template sets and customization
 - [specs/scheduled-goodreads-import.md](specs/scheduled-goodreads-import.md): weekly download and health
+- [specs/obsidian-plugin.md](specs/obsidian-plugin.md): the Obsidian plugin, which has its own repository
 
 Specs hold architectural decisions and business rules for the current state only. No function
 signatures, field names or change history: the code is the source of truth for details, and git for

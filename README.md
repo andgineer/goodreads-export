@@ -32,7 +32,10 @@ new books and revised reviews every week.
 * **Make the notes your own.** Customize the Markdown with Jinja templates
   and bring different spellings of an author's name together on one page.
 
-Install with [uv](https://docs.astral.sh/uv/getting-started/installation/)
+No terminal needed in Obsidian on a desktop computer:
+[install the plugin](https://andgineer.github.io/goodreads-export/obsidian-plugin/).
+
+Or install with [uv](https://docs.astral.sh/uv/getting-started/installation/)
 and point the schedule at an existing books folder.
 
 ```sh

@@ -7,6 +7,10 @@
 
 ## Быстрый старт {#quick-start}
 
+**Пользуетесь Obsidian и не хотите работать в терминале?**
+[Установите плагин для Obsidian](obsidian-plugin.md): он сам установит программу
+и настроит еженедельный импорт.
+
 [Установите uv](https://docs.astral.sh/uv/getting-started/installation/) и выполните команду
 
 ```sh

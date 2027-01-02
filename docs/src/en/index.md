@@ -6,6 +6,9 @@ Goodreads link, shelf and rating tags, and links to its author and series.
 
 ## Quick start
 
+**Using Obsidian and not the terminal?** [Install the Obsidian plugin](obsidian-plugin.md).
+It installs the program and sets up the weekly import for you.
+
 [Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run
 
 ```sh
