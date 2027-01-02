@@ -27,5 +27,3 @@ every week, even when Obsidian is closed.
   disabling the plugin leaves the weekly import running. Your books always stay.
 - **Desktop only:** macOS, Windows, and Linux with systemd. Obsidian from Flatpak or a confined Snap does
   not work; use the package from [obsidian.md](https://obsidian.md/download).
-
-[What it downloads, privacy and other details](https://github.com/andgineer/goodreads-export-obsidian/blob/main/DETAILS.md)

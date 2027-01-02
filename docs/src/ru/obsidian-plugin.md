@@ -27,5 +27,3 @@
   отключить плагин, еженедельный импорт продолжит работать. Книги всегда остаются.
 - **Только для компьютера:** macOS, Windows и Linux с systemd. Obsidian из Flatpak или изолированного
   пакета Snap не подойдёт, установите пакет с сайта [obsidian.md](https://obsidian.md/download).
-
-[Что скачивает плагин, приватность и другие подробности](https://github.com/andgineer/goodreads-export-obsidian/blob/main/DETAILS.md) (на английском)
