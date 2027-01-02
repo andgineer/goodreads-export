@@ -20,8 +20,8 @@ every week, even when Obsidian is closed.
 ## Good to know
 
 - **Something is wrong?** The status bar says **needs attention**. Open the plugin settings and press
-  **Sign in** or **Import now**. Do the same if a desktop notification asks you to run
-  `goodreads-export login`.
+  **Sign in** or **Import now**. A desktop notification tells you when Goodreads needs you to sign in
+  again.
 - **Already have a weekly import?** The plugin finds it. There is nothing to set up.
 - **Removing it:** first press **Remove what the plugin installed** in the plugin settings, because
   disabling the plugin leaves the weekly import running. Your books always stay.

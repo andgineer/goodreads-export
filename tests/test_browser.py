@@ -373,4 +373,5 @@ def test_unavailable_notification_service_can_be_retried(
     assert not browser.notify_login_required()
     assert browser.notify_login_required()
     command = run.call_args.args[0]
-    assert "goodreads-export login" in " ".join(command)
+    text = " ".join(command)
+    assert "Sign in from the Obsidian plugin, or run goodreads-export login." in text

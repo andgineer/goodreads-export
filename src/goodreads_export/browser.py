@@ -440,7 +440,10 @@ try {
     $icon.Icon = [System.Drawing.SystemIcons]::Warning
     $icon.Visible = $true
     $icon.ShowBalloonTip(
-        4000, 'Goodreads sign-in required', 'Run goodreads-export login.', 'Warning'
+        4000,
+        'Goodreads sign-in required',
+        'Sign in from the Obsidian plugin, or run goodreads-export login.',
+        'Warning'
     )
     $deadline = [DateTime]::UtcNow.AddSeconds(8)
     while (-not $script:shown -and [DateTime]::UtcNow -lt $deadline) {
@@ -458,7 +461,7 @@ try {
 def notify_login_required() -> bool:
     """Submit a native notification, returning false when delivery is unavailable."""
     title = "Goodreads sign-in required"
-    message = f"Run {LOGIN_COMMAND}."
+    message = f"Sign in from the Obsidian plugin, or run {LOGIN_COMMAND}."
     system = platform.system()
     if system == "Darwin":
         command = [

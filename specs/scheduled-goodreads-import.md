@@ -22,7 +22,8 @@ it to the configured books folder. See [issue #25](https://github.com/andgineer/
 - The user signs in on the Goodreads site in a visible browser window. The program never asks for or
   stores the password.
 - Scheduled runs are headless and never open a window. When sign-in expires, the user gets one
-  desktop notification with the command to run. If it cannot be delivered, a later run tries again.
+  desktop notification that tells them how to sign in, from the Obsidian plugin or a terminal. If it
+  cannot be delivered, a later run tries again.
 - Signing in again also runs the import.
 
 ## Getting a fresh export
