@@ -62,5 +62,18 @@ compares the last success with the schedule, it also detects a job that never st
 | No success after the allowed time | 1 | Overdue, with the expected time and last success |
 | Schedule missing or record unreadable | 1 | What is wrong and how to fix it |
 
+The same report is available in a machine-readable form, so that another program can show the health
+and take over an existing job without asking the user again.
+
+- It is always one complete answer, also when the schedule is missing or its record is unreadable.
+  Each condition above is a separate state, and a missing schedule differs from an unreadable record.
+  Anything unknown is reported as unknown. Exit codes are the same as for the text report.
+- It contains everything needed to set the same schedule again: the folder, day, time and explicit
+  template choice.
+- It names the program the job really runs, read from the installed job itself. Several copies of the
+  program can exist on one computer, and the one answering may not be the one the job uses. This is
+  reported even if the schedule record is missing or unreadable.
+- It includes the version of the answering program, so the caller can decide on compatibility.
+
 Alerting beyond the desktop notification, such as email, is left to external monitoring built on the
 exit code.

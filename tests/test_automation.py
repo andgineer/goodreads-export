@@ -244,3 +244,33 @@ def test_unix_runner_passes_state_and_propagates_exit(
     (log_file,) = log.glob("goodreads-export-*.log")
     assert f"{data}\nsync\n--scheduled\n" in log_file.read_text()
     assert "RESULT: exit 7" in log_file.read_text()
+
+
+@pytest.mark.parametrize("platform", ["darwin", "linux", "win32"])
+def test_installed_command_reads_back_the_job(
+    scheduler_paths: tuple[Path, Path, Path], monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    data, _, cli = scheduler_paths
+    cli = cli.with_name("Андрей's ‘my’ $HOME %d goodreads-export")
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(automation, "_launchd_domain", lambda: "gui/123")
+    monkeypatch.setattr(automation.shutil, "which", lambda _: "/usr/bin/systemctl")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(Path.home() / "config"))
+    monkeypatch.setattr(
+        automation, "_invoke", lambda args: subprocess.CompletedProcess(args, 0, "", "")
+    )
+    assert automation.installed_command(data) is None
+    automation.install(data, cli)
+    assert automation.installed_command(data) == [str(cli), "sync", "--scheduled"]
+
+    runner = automation._runner(data)
+    for content in (b"", b"echo edited by hand\n", b"\xff"):
+        runner.write_bytes(content)
+        assert automation.installed_command(data) is None
+
+
+def test_installed_command_on_unsupported_platform(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "platform", "sunos5")
+    assert automation.installed_command(tmp_path) is None

@@ -1,5 +1,6 @@
 """Command line interface."""
 
+import json
 import os
 import sys
 from dataclasses import dataclass, field
@@ -790,8 +791,19 @@ def login() -> None:
 
 
 @main.command()
-def status() -> None:
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print one JSON object with the health, schedule and version, for use by other programs.",
+)
+def status(as_json: bool) -> None:
     """Report scheduled import health from local state."""
+    if as_json:
+        code, document = scheduled_import.status_document()
+        # ASCII escapes keep non-ASCII paths intact in any console encoding.
+        click.echo(json.dumps(document, ensure_ascii=True))
+        sys.exit(code)
     try:
         state = scheduled_import.read_state(scheduled_import.data_directory())
     except (OSError, scheduled_import.ScheduleError) as exc:

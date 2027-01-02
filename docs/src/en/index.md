@@ -70,6 +70,20 @@ pass without a successful import after the scheduled time, or if the
 schedule is missing or unreadable. Use
 `goodreads-export sync` to retry a failed or missed import.
 
+Scripts and other programs can run `goodreads-export status --json`. It prints one
+JSON object and returns the same exit codes. Unknown values are `null`.
+
+| Field | Value |
+| --- | --- |
+| `version` | Version of the program that answered. |
+| `state` | `up_to_date`, `pending`, `overdue`, `sign_in_required`, `failed`, `not_configured` or `unreadable`. |
+| `message` | The same explanation as in the text output. |
+| `last_success`, `next_due` | Last successful import and next scheduled run, as ISO 8601 times with a UTC offset. |
+| `folder` | Absolute path of the books folder. |
+| `schedule` | `weekday` and `time`, in the form `schedule set` accepts. |
+| `templates` | `config` and `builtin_name`, the values for `--config` and `--builtin-name`. Both are `null` if you chose neither. |
+| `command` | The program the weekly job runs, followed by its arguments. |
+
 ## Import a CSV
 
 On the [Goodreads export page](https://www.goodreads.com/review/import),
@@ -182,6 +196,8 @@ Running `goodreads-export configure` without a path writes to the application's
 config directory. Pass the printed path with `--config` to use those templates.
 
 Upgrading the program does not change templates you have already created.
+This includes fixes to `regex.toml`, such as the one in version 1.12.6 for reviews that
+contain Calibre links. If you have edited that file, copy the change from the built-in version.
 Run `configure` again with the same path to update unmodified templates.
 For files it detects as modified, it saves new versions alongside them with
 a `.latest` suffix. Review those changes before applying them. To switch sets,

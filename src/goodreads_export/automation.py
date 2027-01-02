@@ -25,6 +25,13 @@ _LAUNCH_AGENT = "com.goodreads-export.weekly"
 _SYSTEMD_UNIT = "goodreads-export"
 _WINDOWS_TASK = "goodreads-export-weekly"
 _APP_NAME = "goodreads-export"
+_RUN_ARGUMENTS = ("sync", "--scheduled")
+_UNIX_RUN = re.compile(r"\n  result=0\n  (.+) sync --scheduled \|\| result=\$\?\n", re.DOTALL)
+_WINDOWS_RUN = re.compile(
+    r"\$Executable = Get-Item -LiteralPath '([^\n]+)'\n.*"
+    r"& \$Executable\.FullName sync --scheduled ",
+    re.DOTALL,
+)
 
 
 def resolve_executable(use_venv: bool = False) -> Path:
@@ -83,6 +90,24 @@ def uninstall(data_dir: Path) -> None:
     else:
         _uninstall_windows()
     runner.unlink(missing_ok=True)
+
+
+def installed_command(data_dir: Path) -> list[str] | None:
+    """Return the program and arguments the job runs, or None when they cannot be determined."""
+    try:
+        runner = _runner(data_dir)
+        windows = runner.suffix == ".ps1"
+        content = runner.read_bytes().decode("utf-8-sig" if windows else "utf-8")
+        found = (_WINDOWS_RUN if windows else _UNIX_RUN).search(content)
+        if found is None:
+            return None
+        if windows:
+            executable = re.sub(r"(['‘’‚‛])\1", r"\1", found[1])
+        else:
+            (executable,) = shlex.split(found[1])
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return [executable, *_RUN_ARGUMENTS]
 
 
 def _runner(data_dir: Path) -> Path:

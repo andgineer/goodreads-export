@@ -7,16 +7,17 @@ import tempfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import time
-from typing import Literal
+from typing import Any, Literal
 
 from filelock import FileLock, Timeout
 from platformdirs import user_data_dir
 
 from goodreads_export import automation, browser
 from goodreads_export.goodreads_book import GoodreadsBooks
+from goodreads_export.version import VERSION
 
 WEEKDAYS = automation.WEEKDAYS
 DEFAULT_WEEKDAY = "Fri"
@@ -27,10 +28,15 @@ RUN_WINDOW = 25 * 60
 LOGIN_COMMAND = "goodreads-export login"
 SYNC_COMMAND = "goodreads-export sync"
 SET_COMMAND = "goodreads-export schedule set BOOKS_FOLDER"
+Health = Literal["up_to_date", "pending", "overdue", "sign_in_required", "failed"]
 
 
 class ScheduleError(RuntimeError):
     """An actionable scheduling or synchronization error."""
+
+
+class ScheduleMissingError(ScheduleError):
+    """No schedule has been set."""
 
 
 @dataclass(frozen=True)
@@ -59,16 +65,23 @@ class Schedule:
             raise ValueError("Invalid built-in template name.")
         _validate_timestamp(self.configured_at)
 
-    def due(self, now: float) -> float:
-        """Return the most recent weekly occurrence in machine-local time."""
+    def _latest(self, now: float) -> datetime:
         local_now = datetime.fromtimestamp(now)
         start = local_now - timedelta(days=(local_now.weekday() - WEEKDAYS.index(self.weekday)) % 7)
         hour, minute = map(int, self.local_time.split(":"))
         occurrence = start.replace(hour=hour, minute=minute, second=0, microsecond=0, fold=0)
         if occurrence.timestamp() > now:
             occurrence -= timedelta(weeks=1)
+        return occurrence
+
+    def due(self, now: float) -> float:
+        """Return the most recent weekly occurrence in machine-local time."""
         # Convert after doing calendar arithmetic so a DST change does not shift the wall time.
-        return occurrence.timestamp()
+        return self._latest(now).timestamp()
+
+    def next_due(self, now: float) -> float:
+        """Return the first weekly occurrence after the given instant."""
+        return (self._latest(now) + timedelta(weeks=1)).timestamp()
 
 
 @dataclass
@@ -103,7 +116,7 @@ ApplyExport = Callable[[Schedule, GoodreadsBooks], None]
 def _validate_timestamp(value: float) -> None:
     if type(value) not in {int, float} or not math.isfinite(value):
         raise ValueError("Invalid timestamp.")
-    datetime.fromtimestamp(value)
+    datetime.fromtimestamp(value).astimezone()
 
 
 def data_directory() -> Path:
@@ -135,7 +148,7 @@ def read_state(directory: Path) -> State:
                 _validate_timestamp(stamp)
         return state
     except FileNotFoundError as exc:
-        raise ScheduleError(f"No schedule configured. Run {SET_COMMAND}.") from exc
+        raise ScheduleMissingError(f"No schedule configured. Run {SET_COMMAND}.") from exc
     except (OSError, TypeError, ValueError, KeyError, OverflowError) as exc:
         raise ScheduleError(f"Cannot read the schedule. Reinstall it with {SET_COMMAND}.") from exc
 
@@ -314,22 +327,76 @@ def _local_time(stamp: float) -> str:
     return datetime.fromtimestamp(stamp).astimezone().strftime("%Y-%m-%d %H:%M %Z")
 
 
-def health(state: State, now: float | None = None) -> tuple[int, str]:
-    """Summarize health at the given instant and return the monitor exit code."""
-    if now is None:
-        now = time()
-    success = state.last_success
-    last_success = "Last success: " + ("none" if success is None else _local_time(success))
+def _assess(state: State, now: float) -> tuple[Health, str]:
     if state.failure is not None:
-        return 1, f"{state.failure.message()}\n{last_success}"
+        return (
+            "sign_in_required" if state.failure.step == "Login" else "failed",
+            state.failure.message(),
+        )
+    success = state.last_success
     due = max(state.schedule.due(now), state.schedule.configured_at)
     if success is not None and success >= due:
-        return 0, f"Up to date.\n{last_success}"
-    expected = _local_time(due)
+        return "up_to_date", "Up to date."
     overdue = max(state.schedule.due(now - RUN_WINDOW), state.schedule.configured_at)
     if now >= overdue + RUN_WINDOW and (success is None or success < overdue):
-        return 1, (
-            f"Import overdue. Expected {_local_time(overdue)}. Run {SYNC_COMMAND}.\n{last_success}"
+        return (
+            "overdue",
+            f"Import overdue. Expected {_local_time(overdue)}. Run {SYNC_COMMAND}.",
         )
-    message = "First import pending." if success is None else f"Import pending for {expected}."
-    return 0, f"{message}\n{last_success}"
+    if success is None:
+        return "pending", "First import pending."
+    return "pending", f"Import pending for {_local_time(due)}."
+
+
+def _exit_code(status: str) -> int:
+    return 0 if status in {"up_to_date", "pending"} else 1
+
+
+def health(state: State, now: float | None = None) -> tuple[int, str]:
+    """Summarize health at the given instant and return the monitor exit code."""
+    status, message = _assess(state, time() if now is None else now)
+    success = state.last_success
+    last_success = "none" if success is None else _local_time(success)
+    return _exit_code(status), f"{message}\nLast success: {last_success}"
+
+
+def _iso_time(stamp: float) -> str:
+    return datetime.fromtimestamp(stamp, UTC).astimezone().isoformat(timespec="seconds")
+
+
+def status_document() -> tuple[int, dict[str, Any]]:
+    """Describe the schedule, its health and the installed job for other programs."""
+    now = time()
+    status: str
+    command = None
+    state = None
+    try:
+        directory = data_directory()
+        command = automation.installed_command(directory)
+        state = read_state(directory)
+        status, message = _assess(state, now)
+    except ScheduleMissingError as exc:
+        status, message = "not_configured", str(exc)
+    except (OSError, RuntimeError) as exc:
+        status, message = "unreadable", str(exc)
+
+    document: dict[str, Any] = {
+        "version": VERSION,
+        "state": status,
+        "message": message,
+        "last_success": None,
+        "next_due": None,
+        "folder": None,
+        "schedule": None,
+        "templates": None,
+        "command": command,
+    }
+    if state is not None:
+        settings = state.schedule
+        if state.last_success is not None:
+            document["last_success"] = _iso_time(state.last_success)
+        document["next_due"] = _iso_time(settings.next_due(now))
+        document["folder"] = settings.target
+        document["schedule"] = {"weekday": settings.weekday, "time": settings.local_time}
+        document["templates"] = {"config": settings.config, "builtin_name": settings.builtin_name}
+    return _exit_code(status), document
