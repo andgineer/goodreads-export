@@ -8,6 +8,9 @@ Choose a folder in your [Obsidian](https://obsidian.md/) vault or anywhere you
 keep Markdown notes. goodreads-export imports your library now, then brings in
 new books and revised reviews every week.
 
+**Use Obsidian? [Install the plugin](https://andgineer.github.io/goodreads-export/obsidian-plugin/)**
+in three steps, no terminal needed. ([Plugin on GitHub](https://github.com/andgineer/goodreads-export-obsidian))
+
 <table>
 <tr>
 <td align="center" valign="top"><sub><b>A review with shelf and rating tags</b></sub><br/>
@@ -32,10 +35,7 @@ new books and revised reviews every week.
 * **Make the notes your own.** Customize the Markdown with Jinja templates
   and bring different spellings of an author's name together on one page.
 
-No terminal needed in Obsidian on a desktop computer:
-[install the plugin](https://andgineer.github.io/goodreads-export/obsidian-plugin/).
-
-Or install with [uv](https://docs.astral.sh/uv/getting-started/installation/)
+**Prefer the command line?** Install with [uv](https://docs.astral.sh/uv/getting-started/installation/)
 and point the schedule at an existing books folder.
 
 ```sh
