@@ -10,7 +10,7 @@ The plugin contains no import logic. It relies only on the command line and the
 
 ## Publication
 
-- One desktop release for the Obsidian directory and BRAT. Phones read synced notes.
+- The desktop plugin is distributed through the official Obsidian directory. Phones read synced notes.
 - The user installs dependencies in a terminal. The plugin never installs or updates software,
   including indirectly through the import program.
 

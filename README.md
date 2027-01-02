@@ -4,8 +4,8 @@
 
 **Your Goodreads library, searchable and interconnected in Obsidian.**
 
-[Install the Obsidian plugin](https://andgineer.github.io/goodreads-export/obsidian-plugin/).
-Setup instructions appear in **Settings → Goodreads Export**.
+[Install the Obsidian plugin](https://community.obsidian.md/plugins/goodreads-export).
+Setup instructions appear in **Settings → Goodreads Library Importer**.
 
 <table>
 <tr>

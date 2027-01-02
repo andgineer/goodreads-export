@@ -7,8 +7,8 @@
 
 ## Быстрый старт {#quick-start}
 
-**Пользуетесь Obsidian?** [Установите плагин](obsidian-plugin.md) и следуйте инструкциям
-в разделе **Настройки → Goodreads Export**.
+**Пользуетесь Obsidian?** [Установите плагин](https://community.obsidian.md/plugins/goodreads-export) и следуйте инструкциям
+в разделе **Настройки → Goodreads Library Importer**.
 
 [Установите uv](https://docs.astral.sh/uv/getting-started/installation/) и выполните команду
 

@@ -4,16 +4,13 @@ Your Goodreads library, searchable and interconnected in Obsidian.
 
 ## Install
 
-1. [Open BRAT in Obsidian](obsidian://show-plugin?id=obsidian42-brat), install and enable it.
-2. [Add Goodreads Export](obsidian://brat?plugin=andgineer/goodreads-export-obsidian), choose
-   **Latest version** and press **Add plugin**.
-3. Follow the instructions shown on first use or in **Settings → Goodreads Export**.
+1. Open [Goodreads Library Importer](https://community.obsidian.md/plugins/goodreads-export) and select **Add to Obsidian**.
+2. In Obsidian, select **Install**, then **Enable**.
+3. Follow the instructions shown on first use or in **Settings → Goodreads Library Importer**.
    If needed, copy the commands into a terminal to install the importer and Chromium.
    Return to the plugin, choose a folder and press **Set up** to sign in to Goodreads.
 
-??? note "The links don't open Obsidian?"
-    In Obsidian, open **Settings → Community plugins → Browse**, install and enable **BRAT**. In its
-    settings, press **Add beta plugin** and paste `andgineer/goodreads-export-obsidian`.
+You can also search for **Goodreads Library Importer** in **Settings → Community plugins → Browse**.
 
 ## Good to know
 

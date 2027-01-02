@@ -788,7 +788,7 @@ def prepare() -> None:
         browser.prepare()
     except (OSError, RuntimeError) as exc:
         raise click.ClickException(str(exc)) from exc
-    click.echo("Chromium is ready. Return to Goodreads Export in Obsidian or set a schedule.")
+    click.echo("Chromium is ready. Return to the plugin in Obsidian or set a schedule.")
 
 
 @main.command()

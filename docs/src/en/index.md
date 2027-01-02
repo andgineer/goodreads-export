@@ -6,8 +6,8 @@ Goodreads link, shelf and rating tags, and links to its author and series.
 
 ## Quick start
 
-**Using Obsidian?** [Install the plugin](obsidian-plugin.md) and follow the instructions
-in **Settings → Goodreads Export**.
+**Using Obsidian?** [Install the plugin](https://community.obsidian.md/plugins/goodreads-export) and follow the instructions
+in **Settings → Goodreads Library Importer**.
 
 [Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run
 

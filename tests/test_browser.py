@@ -388,6 +388,7 @@ def test_prepare_only_downloads_missing_browser(
     for _ in range(2):
         result = CliRunner().invoke(main, ["prepare"])
         assert result.exit_code == 0
+        assert "Return to the plugin in Obsidian" in result.stdout
         assert browser.chromium_ready()
     install.assert_called_once_with()
     chromium.launch_persistent_context.assert_not_awaited()

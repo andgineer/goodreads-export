@@ -4,16 +4,14 @@
 
 ## Установка {#install}
 
-1. [Откройте BRAT в Obsidian](obsidian://show-plugin?id=obsidian42-brat), установите и включите его.
-2. [Добавьте Goodreads Export](obsidian://brat?plugin=andgineer/goodreads-export-obsidian), выберите
-   **Latest version** и нажмите **Add plugin**.
-3. Следуйте инструкциям при первом запуске или в разделе **Настройки → Goodreads Export**.
+1. Откройте [Goodreads Library Importer](https://community.obsidian.md/plugins/goodreads-export) и нажмите **Add to Obsidian**.
+2. В Obsidian нажмите **Установить**, затем **Включить**.
+3. Следуйте инструкциям при первом запуске или в разделе **Настройки → Goodreads Library Importer**.
    Если нужно, скопируйте команды в терминал для установки программы и Chromium.
    Вернитесь в плагин, выберите папку и нажмите **Set up**, чтобы войти в Goodreads.
 
-??? note "Ссылки не открывают Obsidian?"
-    В Obsidian откройте **Настройки → Сторонние плагины → Обзор**, установите и включите **BRAT**.
-    В его настройках нажмите **Add beta plugin** и вставьте `andgineer/goodreads-export-obsidian`.
+Плагин также можно найти по названию **Goodreads Library Importer** в разделе
+**Настройки → Сторонние плагины → Обзор**.
 
 ## Полезно знать {#good-to-know}
 
