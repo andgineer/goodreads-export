@@ -44,6 +44,8 @@ is up to date, pending or needs attention.
 | **Sign in** | Sign in to Goodreads again and import. Use it if an import fails. |
 | **Show status** | Show the last and next import and any problem. |
 
+If a desktop notification asks you to run `goodreads-export login`, use **Sign in** instead.
+
 ## Remove it
 
 Disabling the plugin leaves the weekly import running. To stop it, first press

@@ -43,6 +43,8 @@ There is one job per computer user, whichever vault is open.
   in this vault. Real paths are compared, because a vault may be opened through a symlink.
 - Changing the folder replaces the job, so the user confirms it, seeing both folders. Replacing a job
   whose settings are unreadable also needs confirmation.
+- A missing books folder is created only when the user enters it. A folder kept from the existing job is
+  not, because its disk may be unmounted.
 - An edit keeps the template choice and the program of the job. If that program is missing or too old,
   the user is asked before the job is switched to another one.
 - If the job changes while the user is confirming, nothing is done.
@@ -65,7 +67,10 @@ There is one job per computer user, whichever vault is open.
 ## Showing health
 
 - The status bar tells up to date, pending, not set up or needs attention. Errors are shown in the words of the
-  program.
+  program, except that its commands are replaced by the matching actions of the plugin: the plugin's
+  copy is not on PATH.
+- A terminal command shown to the user must work when pasted into the default terminal of that system,
+  whatever characters its path contains.
 - A weekly job whose program is missing or damaged needs attention, even if its last import succeeded.
 - Signing in is offered for a failed import as well as for an expired session, because Goodreads may
   refuse a session without saying that it has expired.
