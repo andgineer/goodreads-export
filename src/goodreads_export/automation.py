@@ -45,9 +45,12 @@ def resolve_executable(use_venv: bool = False) -> Path:
             f"Install goodreads-export in the current environment ({candidate.parent}).",
         )
 
-    invoked = Path(sys.argv[0])
-    if invoked.name.lower() == filename and shutil.which(str(invoked.absolute())):
-        return invoked.absolute()
+    invoked = Path(sys.argv[0]).absolute()
+    # Generated Windows launchers strip the .exe suffix from argv[0].
+    if sys.platform == "win32" and invoked.name.lower() == _APP_NAME:
+        invoked = invoked.with_name(filename)
+    if invoked.name.lower() == filename and shutil.which(str(invoked)):
+        return invoked
     installed = shutil.which(filename)
     if installed:
         return Path(installed).absolute()

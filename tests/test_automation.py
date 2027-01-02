@@ -224,6 +224,35 @@ def test_explicit_venv_resolves_current_interpreter_launcher(
         automation.resolve_executable(use_venv=True)
 
 
+@pytest.mark.parametrize(
+    ("platform", "filename", "invoked_as"),
+    [
+        ("linux", "goodreads-export", "goodreads-export"),
+        ("win32", "goodreads-export.exe", "goodreads-export.exe"),
+        ("win32", "goodreads-export.exe", "goodreads-export"),
+    ],
+)
+@pytest.mark.parametrize("other_on_path", [True, False])
+def test_invoked_launcher_wins_over_path(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    platform: str,
+    filename: str,
+    invoked_as: str,
+    other_on_path: bool,
+) -> None:
+    executable = tmp_path / "plugin copy" / filename
+    executable.parent.mkdir()
+    executable.touch()
+    other = str(tmp_path / "other" / filename) if other_on_path else None
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(sys, "argv", [str(executable.with_name(invoked_as)), "schedule", "set"])
+    monkeypatch.setattr(
+        automation.shutil, "which", lambda name: name if Path(name).is_file() else other
+    )
+    assert automation.resolve_executable() == executable
+
+
 @pytest.mark.skipif(os.name == "nt", reason="Requires Bash")
 def test_unix_runner_passes_state_and_propagates_exit(
     scheduler_paths: tuple[Path, Path, Path], monkeypatch: pytest.MonkeyPatch
